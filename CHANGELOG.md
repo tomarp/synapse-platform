@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.1 — 2026-10-29
+
+- **Accuracy of the descriptions**: the About page, home page and dataset citation card now state that the SYNAPSE data
+  were collected with version 1 of the platform and that the built-in protocol re-implements its tasks, stimuli, timings
+  and questionnaires; the timing note states how onset is time-stamped and that timing has not been measured with external
+  hardware.
+- **Documentation and citation**: user documentation, screenshots, citation cards (APA, BibTeX, RIS) and the software DOI
+  (added after 2.2.0); `Licence.txt` added next to `LICENSE` for software journals that require it.
+- No change to tasks, generators, runner, storage or export.
+
 ## 2.2.0 — 2026-10-29
 
 - **Navigation during sessions**: step counter and title, segmented progress bar, and controls by mode —

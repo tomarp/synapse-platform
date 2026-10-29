@@ -1,6 +1,6 @@
 // Version, author and references (shown on the home, About and footer; keep in line with CITATION.cff).
 
-export const APP_VERSION = '2.2.0';
+export const APP_VERSION = '2.2.1';
 
 // Project name and its expansion (defined 2026-10-29; the original expansion was not recorded).
 export const PROJECT = 'SYNAPSE';
@@ -45,7 +45,7 @@ export const OUTPUTS = [
   { kind: 'Software', where: 'Zenodo', doi: SOFTWARE_DOI, note: 'This platform. Code under the MIT licence.',
     cite: formats({ key: 'tomar_2026_synapse_platform', type: 'software', risType: 'COMP', authors: 'one', title: 'SYNAPSE experiment platform',
       publisher: 'Zenodo', doi: SOFTWARE_DOI, apaType: 'Computer software' }) },
-  { kind: 'Dataset', where: 'Zenodo', doi: '10.5281/zenodo.23458777', note: 'BIDS dataset recorded with this platform (10 adults, 20 sessions).',
+  { kind: 'Dataset', where: 'Zenodo', doi: '10.5281/zenodo.23458777', note: 'BIDS dataset recorded with version 1 of this platform (10 adults, 20 sessions).',
     cite: formats({ key: 'tomar_2026_synapse_dataset', type: 'dataset', risType: 'DATA', authors: 'team', title: DATASET_TITLE,
       publisher: 'Zenodo', doi: '10.5281/zenodo.23458777', apaType: 'Data set' }) },
   { kind: 'Protocol', where: 'protocols.io', doi: '10.17504/protocols.io.m7vznm25rvx1/v1', note: 'Step-by-step procedure of the SYNAPSE sessions, including this platform.',
