@@ -18,9 +18,10 @@ window.addEventListener('scroll', () => {
   document.querySelector('.topnav.overlay')?.classList.toggle('scrolled', window.scrollY > 60);
 }, { passive: true });
 
-/** Logo: the word SYNAPSE as a wordmark, with the tagline underneath, spanning the same width. */
+/** Logo: the SYNAPSE study mark, then the word SYNAPSE as a wordmark with the tagline underneath, spanning the same width. */
 export function brand() {
   return h('a', { class: 'brand', href: '#/', 'aria-label': 'SYNAPSE experiment platform, home' },
+    h('img', { class: 'brand-mark', src: 'media/logos/synapse_icon.svg', alt: '', width: 40, height: 40 }),
     h('span', { class: 'brand-text' }, h('span', { class: 'brand-word' }, 'SYNAPSE'), h('span', { class: 'brand-tag' }, 'experiment platform')));
 }
 

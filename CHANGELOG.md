@@ -8,6 +8,8 @@
   hardware.
 - **Documentation and citation**: user documentation, screenshots, citation cards (APA, BibTeX, RIS) and the software DOI
   (added after 2.2.0); `Licence.txt` added next to `LICENSE` for software journals that require it.
+- **Logo**: the SYNAPSE study mark (a brain within the four indoor-environment domains: light, sound, heat, air) next
+  to the wordmark in the navigation bar and footer, and as the browser-tab icon (`media/logos/synapse_icon.svg`).
 - No change to tasks, generators, runner, storage or export.
 
 ## 2.2.0 — 2026-10-29
