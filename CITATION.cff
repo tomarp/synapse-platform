@@ -24,7 +24,7 @@ keywords:
   - "experiment software"
   - "indoor environmental quality"
 references:
-  - type: dataset
+  - type: data
     title: "SYNAPSE: cognitive performance, EEG, wrist physiology, facial thermography and indoor environment under warm and cool LED lighting and urban soundscapes"
     authors:
       - family-names: "Tomar"
