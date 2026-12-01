@@ -1,8 +1,9 @@
 // Stroop (SYNAPSE): respond with the INK colour. Per trial: fixation, then stimulus and response buttons;
-// pause after the response with the buttons disabled.
+// pause after the response with the buttons disabled. Word images (emotional variant) load during the fixation
+// and are shown only once decoded, so that onset is the frame in which the image is painted.
 import { stroopEmojiTrials, stroopEmotionalTrials, stroopWordTrials } from '../generators.js';
-import { COLOURS } from '../stimuli.js';
-import { afterPaint, clear, h, wait, waitForChoice } from '../util.js';
+import { COLOURS, STROOP_EMOTIONAL } from '../stimuli.js';
+import { afterPaint, clear, h, imageReady, preloadImages, StepAborted, wait, waitForChoice } from '../util.js';
 import { fixation, instructions, practiceThenMain, responseButtons, showFeedback, wantsFeedback } from './common.js';
 
 const TEXT = {
@@ -21,6 +22,7 @@ export async function run(ctx) {
     return s.variant === 'emoji' ? stroopEmojiTrials(n, rng) : s.variant === 'emotional_image' ? stroopEmotionalTrials(n, rng)
       : stroopWordTrials(n, s.congruent_ratio || 0, rng);
   };
+  if (s.variant === 'emotional_image') preloadImages(STROOP_EMOTIONAL.map((e) => e.image));
   ctx.keyHint = 'Keys: R = red, G = green, B = blue, Y = yellow.';
   await instructions(ctx, s.title, [TEXT[s.variant] || TEXT.word]);
   const display = h('div', { class: 'stimulus big' });
@@ -30,9 +32,13 @@ export async function run(ctx) {
   await practiceThenMain(ctx, make, async (t, i, phase) => {
     r.row.style.visibility = 'hidden';
     clear(display).append(fixation());
+    const img = s.variant === 'emotional_image' ? h('img', { src: t.image, alt: '', class: 'stroop-image' }) : null;
     await wait(s.fixation_ms, ctx.signal);
-    if (s.variant === 'emotional_image') clear(display).append(h('img', { src: t.image, alt: '', class: 'stroop-image' }));
-    else if (s.variant === 'emoji') clear(display).append(h('span', { style: { color: COLOURS[t.ink] } }, t.word), ' ', h('span', {}, t.emoji));
+    if (img) {
+      if (!(await imageReady(img))) ctx.log('image_error', t.image.split('/').pop());
+      if (ctx.signal.aborted) throw new StepAborted();
+      clear(display).append(img);
+    } else if (s.variant === 'emoji') clear(display).append(h('span', { style: { color: COLOURS[t.ink] } }, t.word), ' ', h('span', {}, t.emoji));
     else clear(display).append(h('span', { style: { color: COLOURS[t.ink] } }, t.word));
     r.row.style.visibility = 'visible';
     const onset = await afterPaint();

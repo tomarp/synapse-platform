@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.3.0 — 2026-12-01
+
+- **Timing of image stimuli**: the emotional-word Stroop now loads each word image during the fixation and shows it
+  only once it is decoded, so that onset is the frame in which the image is painted (before, onset could precede the
+  image on the first presentation). The visual tasks likewise show their image only once it is decoded. The images of a step
+  are pre-loaded when it starts, and an image that fails to load is logged (`image_error`).
+- **Soundscape recorded when the app does not play it**: with playback switched off (sound from another device, as in
+  the SYNAPSE study), the soundscape that the protocol assigns to each step is still logged (`soundscape` event, marked
+  "not played") and stored with every trial; the new trial column `audio_played` says whether the app played it.
+  Before, nothing was recorded when playback was off.
+- **Tests in three browser engines**: the end-to-end scenarios run in Chromium, Firefox and WebKit
+  (`python tests/e2e_test.py [engine]`); a GitHub Actions workflow runs the unit tests and the end-to-end tests in all
+  three engines on every push.
+- **Scripts of the software paper** in `paper/`: the generator check over 10,000 seeds, the storage measurement of a
+  complete SYNAPSE session, and the screenshots.
+- **Wording**: contact e-mail puneet.tomar@unipg.it; footer "established tasks"; the Guide says that a question's
+  variable name is stored as `item_id`; the About page states that image stimuli are shown once decoded and that times
+  come from the computer's clock, with no trigger output; the README notes that the public site needs a connection
+  while media load.
+- **Documentation**: the spellings of the 2025 emotional-word images (GOODLUCK, HUGGS) and the two duplicate pairs of
+  shape images are documented; they are kept unchanged as the stimuli of the SYNAPSE study.
+- No change to trial generation or the protocol format; one new trial column (`audio_played`).
+
 ## 2.2.1 — 2026-10-29
 
 - **Accuracy of the descriptions**: the About page, home page and dataset citation card now state that the SYNAPSE data

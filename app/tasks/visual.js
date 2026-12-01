@@ -1,7 +1,7 @@
 // Visual tasks (SYNAPSE): counting (type a number, Enter or Submit) and shape comparison (SAME / DIFFERENT).
-// Response time runs from the moment the image has loaded and is painted.
+// The image is shown once it has loaded and been decoded; response time runs from the frame in which it is painted.
 import { visualTrials } from '../generators.js';
-import { afterPaint, clear, h, StepAborted, wait, waitForChoice } from '../util.js';
+import { afterPaint, clear, h, imageReady, preloadImages, StepAborted, wait, waitForChoice } from '../util.js';
 import { instructions, practiceThenMain, responseButtons, showFeedback, wantsFeedback } from './common.js';
 
 const TEXT = {
@@ -11,8 +11,6 @@ const TEXT = {
     'or DIFFERENT by choosing the right option.',
 };
 
-const loaded = (img) => (img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; }));
-
 export async function run(ctx) {
   const s = ctx.step;
   const trials = visualTrials(s.variant, s.items, s.max_trials, ctx.rng);
@@ -21,6 +19,7 @@ export async function run(ctx) {
     ctx.log('no_items', 'no image matches the item selection');
     return;
   }
+  preloadImages(trials.map((t) => t.image));
   ctx.keyHint = s.variant === 'shape' ? 'Keys: S = SAME, D = DIFFERENT.' : 'Type the number and press Enter.';
   await instructions(ctx, s.title, [TEXT[s.variant] || TEXT.count]);
   await practiceThenMain(ctx, make, async (t, i, phase) => {
@@ -29,8 +28,9 @@ export async function run(ctx) {
     let answer;
     if (s.variant === 'shape') {
       const r = responseButtons(ctx, [{ label: 'SAME', value: 'SAME', key: 's' }, { label: 'DIFFERENT', value: 'DIFFERENT', key: 'd' }]);
+      if (!(await imageReady(img))) ctx.log('image_error', t.image.split('/').pop());
+      if (ctx.signal.aborted) throw new StepAborted();
       clear(ctx.stage).append(h('div', { class: 'task' }, question, img, r.row));
-      await loaded(img);
       const onset = await afterPaint();
       r.enable(true);
       const ans = await waitForChoice(r.buttons, r.keyMap, ctx.signal);
@@ -39,8 +39,9 @@ export async function run(ctx) {
       const input = h('input', { type: 'number', inputmode: 'numeric', min: 0, class: 'count-input', 'aria-label': 'Your count' });
       const submit = h('button', { class: 'btn primary', 'data-value': 'submit' }, 'Submit Answer');
       const msg = h('p', { class: 'warn small' });
+      if (!(await imageReady(img))) ctx.log('image_error', t.image.split('/').pop());
+      if (ctx.signal.aborted) throw new StepAborted();
       clear(ctx.stage).append(h('div', { class: 'task' }, img, question, h('div', { class: 'row' }, input, submit), msg));
-      await loaded(img);
       const onset = await afterPaint();
       input.focus();
       for (;;) {

@@ -1,6 +1,6 @@
 // Version, author and references (shown on the home, About and footer; keep in line with CITATION.cff).
 
-export const APP_VERSION = '2.2.1';
+export const APP_VERSION = '2.3.0';
 
 // Project name and its expansion (defined 2026-10-29; the original expansion was not recorded).
 export const PROJECT = 'SYNAPSE';
@@ -13,7 +13,7 @@ export const AUTHOR = {
     'Department of Environmental and Resource Engineering, Technical University of Denmark',
   ],
   orcid: '0000-0002-5168-5471',
-  email: 'puneet.tomar@proton.me',
+  email: 'puneet.tomar@unipg.it',
   linkedin: 'https://www.linkedin.com/in/tomarp/',
   telegram: 'https://t.me/tomap',
 };

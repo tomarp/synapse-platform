@@ -31,6 +31,15 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Resolves just after the next frame is painted (used to time stimulus onsets). */
 export const afterPaint = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(performance.now()))));
 
+/** Resolves with true once an image is loaded and decoded (false if it failed), so that its onset can be timed. */
+export const imageReady = (img) => (img.decode
+  ? img.decode().then(() => true, () => img.complete && img.naturalWidth > 0)
+  : img.complete ? Promise.resolve(img.naturalWidth > 0)
+    : new Promise((r) => { img.onload = () => r(true); img.onerror = () => r(false); }));
+
+/** Starts loading a list of images so that later trials find them in the browser cache. */
+export const preloadImages = (srcs) => [...new Set(srcs)].forEach((src) => { const i = new Image(); i.src = src; });
+
 /** Local time as ISO 8601 with UTC offset, e.g. 2025-06-24T15:42:32.123+02:00 */
 export function isoLocal(date = new Date()) {
   const p = (n, w = 2) => String(Math.abs(n)).padStart(w, '0');

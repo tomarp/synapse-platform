@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "SYNAPSE experiment platform"
-version: "2.2.1"
-date-released: "2026-10-29"
+version: "2.3.0"
+date-released: "2026-12-01"
 license: MIT
 url: "https://synapse.ptomar.com"
 doi: "10.5281/zenodo.23768059"
@@ -12,6 +12,7 @@ authors:
   - family-names: "Tomar"
     given-names: "Puneet"
     orcid: "https://orcid.org/0000-0002-5168-5471"
+    email: "puneet.tomar@unipg.it"
     affiliation: "University of Perugia, Department of Engineering, CIRIAF; Technical University of Denmark, Department of Environmental and Resource Engineering"
 keywords:
   - "multi-domain IEQ"

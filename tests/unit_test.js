@@ -1,4 +1,4 @@
-// Unit tests of the trial generators, protocol checks and export.  Run:  deno test tests/unit_test.js
+// Unit tests of the trial generators, protocol checks and export.  Run:  deno test --allow-read tests/unit_test.js
 import { assert, assertEquals } from 'jsr:@std/assert@1.0.13';
 import { toCsv, zip } from '../app/export.js';
 import { flankerTrials, nbackTrials, stroopEmojiTrials, stroopEmotionalTrials, stroopWordTrials, visualTrials } from '../app/generators.js';

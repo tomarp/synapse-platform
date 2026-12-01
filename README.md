@@ -58,7 +58,7 @@ operation and digital twins. The complete study session is included as a ready-t
 
 **Use it online:** open **https://synapse.ptomar.com** and choose *Explore the demo*, *Design an experiment* or *Start a session*.
 
-**Run it on your own computer** (e.g. offline in a lab): download this repository and serve the folder with any static web server:
+**Run it on your own computer** (e.g. offline in a lab; the public site needs a connection while a session's images and sounds load): download this repository and serve the folder with any static web server:
 
 ```bash
 git clone https://github.com/tomarp/synapse-platform.git
@@ -105,7 +105,7 @@ GitHub's **Cite this repository** button (right sidebar) reads the same informat
 **Puneet Tomar**: Environmental Applied Physics Lab at CIRIAF, University of Perugia, and Department of Environmental
 and Resource Engineering, Technical University of Denmark.
 
-[ORCID](https://orcid.org/0000-0002-5168-5471) · [E-mail](mailto:puneet.tomar@proton.me) · [LinkedIn](https://www.linkedin.com/in/tomarp/) · [Telegram](https://t.me/tomap)
+[ORCID](https://orcid.org/0000-0002-5168-5471) · [E-mail](mailto:puneet.tomar@unipg.it) · [LinkedIn](https://www.linkedin.com/in/tomarp/) · [Telegram](https://t.me/tomap)
 
 Questions, ideas and bug reports are welcome as [GitHub issues](https://github.com/tomarp/synapse-platform/issues).
 

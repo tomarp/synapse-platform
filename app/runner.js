@@ -129,7 +129,8 @@ export async function runSession(root, session, { onExit } = {}) {
     const bg = backgroundFor(step);
     backdrop.style.backgroundImage = bg ? `url("${bg}")` : '';
     runEl.classList.toggle('with-bg', !!bg);
-    const src = settings.play_audio ? audioFor(p, step, session.fields) : null;
+    const planned = audioFor(p, step, session.fields);           // the step's soundscape, played or not
+    const src = settings.play_audio ? planned : null;
     if (src !== audioSrc) {
       audio.pause();
       audioSrc = src;
@@ -138,7 +139,7 @@ export async function runSession(root, session, { onExit } = {}) {
         if (url) { audio.src = url; audio.currentTime = 0; audio.play().catch(() => log(step, 'audio_blocked', src)); } else log(step, 'audio_missing', src);
       }
     }
-    if (src) log(step, 'soundscape', src.split(/[/:]/).pop());
+    if (planned) log(step, 'soundscape', planned.split(/[/:]/).pop() + (src ? '' : ' (not played)'));
 
     const limit = step.type === 'baseline' ? step.duration_s : step.time_limit_s;
     continueBtn.hidden = true;
@@ -170,7 +171,8 @@ export async function runSession(root, session, { onExit } = {}) {
       log: (event, detail) => log(step, event, detail),
       record: (fields) => {
         session.trials.push({ ...stamp(step), task: step.type, variant: step.variant || '', ...fields,
-          soundscape: audioSrc ? audioSrc.split(/[/:]/).pop() : '', time: isoLocal(), elapsed_ms: elapsed() });
+          soundscape: planned ? planned.split(/[/:]/).pop() : '', audio_played: planned ? (src ? 1 : 0) : '',
+          time: isoLocal(), elapsed_ms: elapsed() });
         save();
       },
       answer: (fields) => { session.answers.push({ ...stamp(step), ...fields, time: isoLocal() }); save(); },

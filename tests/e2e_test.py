@@ -1,13 +1,17 @@
-"""End-to-end test in a real browser (Chromium via Playwright).
+"""End-to-end test in real browsers (Chromium, Firefox and WebKit via Playwright).
 
-    pip install playwright && python -m playwright install chromium
-    python tests/e2e_test.py
+    pip install playwright && python -m playwright install chromium firefox webkit
+    python tests/e2e_test.py                 # all three engines
+    python tests/e2e_test.py firefox         # one engine
 
-1. A short protocol with every step type runs to the end with keyboard and mouse responses, a questionnaire,
-   a time limit that shows "Continue", and a soundscape; the data page then offers a ZIP with 4 files whose
-   trial counts match the protocol.
-2. The demo (full SYNAPSE session) starts, every step can be skipped, and the data are marked as demo.
-3. The settings page opens the SYNAPSE protocol, adds a step and saves a copy.
+1. A short protocol with every step type runs to the end with keyboard and mouse responses, practice with feedback,
+   a randomised block, a questionnaire, a time limit that shows "Continue", and a soundscape; the Data page then offers
+   a ZIP with 4 files whose trial counts, phases, events and step order match the protocol.
+2. The demo (full SYNAPSE session) starts; the step menu, Back, the keyboard shortcut and the progress bar move between
+   steps; every step can be skipped; the data are marked as demo and the combined download contains all tables.
+3. The designer opens a template, adds a step from the library, previews it, saves the protocol and opens the
+   built-in SYNAPSE protocol.
+4. A one-minute try-out of a task from the home page ends with a score card and stores nothing.
 """
 from __future__ import annotations
 
@@ -16,7 +20,9 @@ import functools
 import http.server
 import io
 import json
+import os
 import sys
+import tempfile
 import threading
 import zipfile
 from pathlib import Path
@@ -123,11 +129,17 @@ def respond_until_complete(page, use_keys: list[str] | None = None, seen: dict |
     page.click(".card.center button.btn.primary")
 
 
-def main() -> int:
-    url = serve()
+ENGINES = ("chromium", "firefox", "webkit")
+
+
+def run(engine: str, url: str) -> list[str]:
     errors: list[str] = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        env = None
+        if engine == "firefox" and sys.platform == "darwin":         # macOS 27 denies Firefox its data folder
+            home = Path(tempfile.mkdtemp(prefix="synapse-ff-home-"))  # (microsoft/playwright#42768): own home
+            env = {**os.environ, "CFFIXED_USER_HOME": str(home)}
+        browser = getattr(pw, engine).launch(env=env)
         ctx = browser.new_context(accept_downloads=True, viewport={"width": 1280, "height": 860})
         page = ctx.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -179,6 +191,7 @@ def main() -> int:
         assert counts == EXPECTED_TRIALS, counts
         assert all(t["field_lighting"] == "cool" for t in trials)
         assert {t["soundscape"] for t in trials if t["step_id"] == "nb"} == {"road_traffic_spectrum_noise.wav"}
+        assert {t["audio_played"] for t in trials if t["step_id"] == "nb"} == {"1"}
         assert all(t["rt_ms"].isdigit() and t["correct"] in ("0", "1") for t in trials)
         assert any(t["response_key"] not in ("click", "typed") for t in trials), "keyboard responses missing"
         answers = list(csv.DictReader(io.StringIO(z.read(next(n for n in names if n.endswith("_questionnaires.csv"))).decode())))
@@ -278,13 +291,32 @@ def main() -> int:
         assert len(page.evaluate("JSON.parse(localStorage.getItem('synapse.sessions') || '[]')")) == n_before
         print("4 try a task: OK")
         browser.close()
-    errors = [e for e in errors if "favicon" not in e and "play()" not in e]
-    if errors:
-        print("browser errors:", *errors, sep="\n  ")
+    return [e for e in errors if "favicon" not in e and "play()" not in e]
+
+
+def main(argv: list[str]) -> int:
+    engines = argv or list(ENGINES)
+    unknown = [e for e in engines if e not in ENGINES]
+    if unknown:
+        print("unknown engine(s):", *unknown, "- use", *ENGINES)
+        return 2
+    url = serve()
+    failed = []
+    for engine in engines:
+        print(f"== {engine}")
+        try:
+            errors = run(engine, url)
+        except Exception as exc:                          # report the engine and go on with the next one
+            errors = [f"{type(exc).__name__}: {exc}"]
+        if errors:
+            print("browser errors:", *errors, sep="\n  ")
+            failed.append(engine)
+    if failed:
+        print("FAILED in", *failed)
         return 1
-    print("all end-to-end checks passed")
+    print("all end-to-end checks passed in", *engines)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

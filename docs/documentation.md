@@ -4,7 +4,7 @@ User and developer documentation. Overview, screenshots and citation: [README](.
 
 ## Quick start
 
-1. Serve this folder with any static web server and open it in a browser (Chrome, Edge, Firefox or Safari):
+1. Serve this folder with any static web server and open it in a current browser (the automated tests run in Chromium, Firefox and WebKit, the engines of Chrome/Edge, Firefox and Safari):
    ```bash
    python3 -m http.server 8000        # then open http://localhost:8000
    ```
@@ -111,9 +111,9 @@ Each session downloads as one ZIP named `<participant>_<session>_<date>.zip` wit
 
 | File | One row per | Main columns |
 |---|---|---|
-| `…_trials.csv` | response | `participant_id, session_id, step_id, attempt, task, variant, block, trial`, stimulus columns (e.g. `stimulus, level, is_target, word, ink, emoji, condition, target, flanker, image, key_validity`), `correct_response, response, response_key, correct, rt_ms, soundscape, time, elapsed_ms`, `field_<session field>` |
+| `…_trials.csv` | response | `participant_id, session_id, step_id, attempt, task, variant, block, trial`, stimulus columns (e.g. `stimulus, level, is_target, word, ink, emoji, condition, target, flanker, image, key_validity`), `correct_response, response, response_key, correct, rt_ms, soundscape, audio_played, time, elapsed_ms` (`soundscape` is the step's sound by protocol, `audio_played` 1 if the app played it, 0 if playback was off; `time` and `elapsed_ms` are taken at the response), `field_<session field>` |
 | `…_questionnaires.csv` | answer | `step_id, questionnaire_id, item_id, question, answer, code` (option number 1…k), `completion_ms, time` |
-| `…_events.csv` | event | step start/end (with reason: completed, continue, timeout, skip, exit), time limit reached, soundscape, n-back levels |
+| `…_events.csv` | event | step start/end (with reason: completed, continue, timeout, skip, exit), time limit reached, soundscape of each step (marked "not played" when playback is off), n-back levels |
 | `…_session.json` | session | everything above, plus the protocol, the random seed, browser, screen and time zone |
 
 - `rt_ms` runs from the first painted frame of the stimulus, measured with `performance.now()`.
@@ -156,15 +156,18 @@ Two background images of the 2025 version were replaced: `img1.png` carried a th
 `baseline.jpeg` had no origin record.
 
 Answer-key quality: the SYNAPSE item review found that the counting images have no unambiguous count, and two shape
-images are identical files with opposite keys (`image3_same` = `image12_dif`). The app stores `key_validity` with each
+images are identical files with opposite keys (`image3_same` = `image12_dif`; marked `indeterminate`). Two other shape
+images are identical files with the same key (`image2_dif` = `image14_dif`; `duplicate_consistent`). The emotional-word
+images keep the spelling of the 2025 stimuli, including GOODLUCK and HUGGS; the `word` column records the word as shown. The app stores `key_validity` with each
 response and can restrict a visual step to the images with a verifiable key.
 
 ## Tests
 
 ```bash
 deno test --allow-read tests/unit_test.js                              # trial generators, protocol checks, export
-pip install playwright && python -m playwright install chromium
-python tests/e2e_test.py                                               # full sessions in a real browser
+pip install playwright && python -m playwright install chromium firefox webkit
+python tests/e2e_test.py                                               # four scenarios in Chromium, Firefox and WebKit
+python tests/e2e_test.py firefox                                       # one engine only
 ```
 
 ## Project layout
@@ -192,5 +195,6 @@ questionnaires/            built-in questionnaires (SYNAPSE T0, T1, T2/T3)
 media/                     images and soundscapes
 tools/                     Google Form → questionnaire converter; spectrum-matched noise generator
 tests/                     unit and browser tests
+paper/                     scripts of the software paper (generator check, storage measurement, screenshots)
 ```
 
