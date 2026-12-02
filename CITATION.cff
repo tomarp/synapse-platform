@@ -42,7 +42,7 @@ references:
     year: 2026
     doi: "10.5281/zenodo.23458777"
   - type: generic
-    title: "Multimodal assessment of cognitive performance, physiology and perceived indoor environment under warm and cool LED lighting and urban soundscapes (SYNAPSE)"
+    title: "Multimodal assessment of cognitive performance, physiology and perceived indoor environment under warm and cool lighting and urban soundscapes (SYNAPSE)"
     authors:
       - family-names: "Tomar"
         given-names: "Puneet"

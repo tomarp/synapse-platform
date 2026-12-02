@@ -95,7 +95,7 @@ Related outputs of the SYNAPSE study:
   physiology, facial thermography and indoor environment under warm and cool LED lighting and urban soundscapes*
   [Data set]. Zenodo. https://doi.org/10.5281/zenodo.23458777
 - **Protocol**: Tomar, P., Dave, T., Wargocki, P., & Pisello, A. L. (2026). *Multimodal assessment of cognitive performance,
-  physiology and perceived indoor environment under warm and cool LED lighting and urban soundscapes (SYNAPSE)*.
+  physiology and perceived indoor environment under warm and cool lighting and urban soundscapes (SYNAPSE)*.
   protocols.io. https://doi.org/10.17504/protocols.io.m7vznm25rvx1/v1
 
 GitHub's **Cite this repository** button (right sidebar) reads the same information from [`CITATION.cff`](CITATION.cff).

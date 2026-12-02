@@ -27,7 +27,7 @@ const TEAM = { apa: 'Tomar, P., Dave, T., Wargocki, P., & Pisello, A. L.',
 const DATASET_TITLE = 'SYNAPSE: cognitive performance, EEG, wrist physiology, facial thermography and indoor environment '
   + 'under warm and cool LED lighting and urban soundscapes';
 const PROTOCOL_TITLE = 'Multimodal assessment of cognitive performance, physiology and perceived indoor environment under warm and cool '
-  + 'LED lighting and urban soundscapes (SYNAPSE)';
+  + 'lighting and urban soundscapes (SYNAPSE)';
 
 function formats({ key, type, risType, authors, title, publisher, doi, apaType }) {
   const au = authors === 'team' ? TEAM : { apa: 'Tomar, P.', bib: 'Tomar, Puneet', ris: ['Tomar, Puneet'] };
