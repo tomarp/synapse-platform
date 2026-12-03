@@ -457,7 +457,7 @@ a.logo-tile:hover { transform: translateY(-2px); background: color-mix(in srgb, 
 .cite-foot { margin: 0; }
 
 .cite-card.kind-dataset { border-top: 3px solid var(--accent); } .cite-card.kind-protocol { border-top: 3px solid #0ea5a4; }
-.cite-card.kind-software { border-top: 3px solid var(--accent-2); }
+.cite-card.kind-software { border-top: 3px solid var(--accent-2); } .cite-card.kind-paper { border-top: 3px solid #d97706; }
 
 .hero h1 .grad-text { white-space: nowrap; }
 

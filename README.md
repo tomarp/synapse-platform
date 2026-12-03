@@ -8,6 +8,7 @@
 
 [![Live demo](https://img.shields.io/badge/live%20demo-synapse.ptomar.com-3b5bfd?style=for-the-badge)](https://synapse.ptomar.com)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23768059-1682d4?style=for-the-badge)](https://doi.org/10.5281/zenodo.23768059)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.03842-b31b1b?style=for-the-badge)](https://arxiv.org/abs/2612.03842)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](LICENSE)
 
 [**Open the platform**](https://synapse.ptomar.com) · [**Try the demo**](https://synapse.ptomar.com/#/demo) · [**Design an experiment**](https://synapse.ptomar.com/#/designer) · [Documentation](docs/documentation.md) · [Cite](#cite)
@@ -71,7 +72,10 @@ the test suite are described in the [documentation](docs/documentation.md).
 
 ## 📚 Cite
 
-If you use SYNAPSE in your research, please cite the software:
+If you use SYNAPSE in your research, please cite the article and the software:
+
+> Tomar, P. (2026). *SYNAPSE: a browser-based platform for designing and running cognitive experiments in
+> indoor-environment research* [Preprint]. arXiv. https://doi.org/10.48550/arXiv.2612.03842
 
 > Tomar, P. (2026). *SYNAPSE experiment platform* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.23768059
 
@@ -79,6 +83,16 @@ If you use SYNAPSE in your research, please cite the software:
 <summary>BibTeX</summary>
 
 ```bibtex
+@misc{tomar_2026_synapse_paper,
+  author        = {Tomar, Puneet},
+  title         = {{SYNAPSE}: a browser-based platform for designing and running cognitive experiments in indoor-environment research},
+  year          = {2026},
+  eprint        = {2612.03842},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.HC},
+  doi           = {10.48550/arXiv.2612.03842}
+}
+
 @software{tomar_2026_synapse_platform,
   author    = {Tomar, Puneet},
   title     = {{SYNAPSE} experiment platform},

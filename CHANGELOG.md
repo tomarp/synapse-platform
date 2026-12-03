@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Article**: the article describing the platform is on arXiv (arXiv:2612.03842,
+  https://doi.org/10.48550/arXiv.2612.03842). It is cited on the site, in the README and as the preferred citation in
+  `CITATION.cff`.
+
 ## 2.3.0 — 2026-12-01
 
 - **Timing of image stimuli**: the emotional-word Stroop now loads each word image during the fixation and shows it

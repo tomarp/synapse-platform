@@ -26,6 +26,9 @@ const TEAM = { apa: 'Tomar, P., Dave, T., Wargocki, P., & Pisello, A. L.',
   ris: ['Tomar, Puneet', 'Dave, Tanmay', 'Wargocki, Pawel', 'Pisello, Anna Laura'] };
 const DATASET_TITLE = 'SYNAPSE: cognitive performance, EEG, wrist physiology, facial thermography and indoor environment '
   + 'under warm and cool LED lighting and urban soundscapes';
+export const PAPER_DOI = '10.48550/arXiv.2612.03842';
+const PAPER_TITLE = 'SYNAPSE: a browser-based platform for designing and running cognitive experiments in indoor-environment '
+  + 'research';
 const PROTOCOL_TITLE = 'Multimodal assessment of cognitive performance, physiology and perceived indoor environment under warm and cool '
   + 'lighting and urban soundscapes (SYNAPSE)';
 
@@ -40,11 +43,14 @@ function formats({ key, type, risType, authors, title, publisher, doi, apaType }
   };
 }
 
-// The three citable outputs of the project, shown with the same citation box on the site.
+// The citable outputs of the project, shown with the same citation box on the site.
 export const OUTPUTS = [
   { kind: 'Software', where: 'Zenodo', doi: SOFTWARE_DOI, note: 'This platform. Code under the MIT licence.',
     cite: formats({ key: 'tomar_2026_synapse_platform', type: 'software', risType: 'COMP', authors: 'one', title: 'SYNAPSE experiment platform',
       publisher: 'Zenodo', doi: SOFTWARE_DOI, apaType: 'Computer software' }) },
+  { kind: 'Paper', where: 'arXiv', doi: PAPER_DOI, note: 'Article describing this platform (preprint).',
+    cite: formats({ key: 'tomar_2026_synapse_paper', type: 'misc', risType: 'UNPB', authors: 'one', title: PAPER_TITLE,
+      publisher: 'arXiv', doi: PAPER_DOI, apaType: 'Preprint' }) },
   { kind: 'Dataset', where: 'Zenodo', doi: '10.5281/zenodo.23458777', note: 'BIDS dataset recorded with version 1 of this platform (10 adults, 20 sessions).',
     cite: formats({ key: 'tomar_2026_synapse_dataset', type: 'dataset', risType: 'DATA', authors: 'team', title: DATASET_TITLE,
       publisher: 'Zenodo', doi: '10.5281/zenodo.23458777', apaType: 'Data set' }) },

@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use this software, please cite the article below and the software version you used."
 type: software
 title: "SYNAPSE experiment platform"
 version: "2.3.0"
@@ -24,6 +24,23 @@ keywords:
   - "flanker"
   - "experiment software"
   - "indoor environmental quality"
+preferred-citation:
+  type: article
+  title: "SYNAPSE: a browser-based platform for designing and running cognitive experiments in indoor-environment research"
+  authors:
+    - family-names: "Tomar"
+      given-names: "Puneet"
+      orcid: "https://orcid.org/0000-0002-5168-5471"
+  journal: "arXiv preprint"
+  year: 2026
+  month: 12
+  doi: "10.48550/arXiv.2612.03842"
+  url: "https://arxiv.org/abs/2612.03842"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.03842"
+      description: "arXiv identifier"
+  license: CC-BY-4.0
 references:
   - type: data
     title: "SYNAPSE: cognitive performance, EEG, wrist physiology, facial thermography and indoor environment under warm and cool LED lighting and urban soundscapes"
