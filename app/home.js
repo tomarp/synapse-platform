@@ -61,7 +61,7 @@ function preview(kind) {
 }
 
 
-// ---- hero emblem: the SYNAPSE mark, drawn live (ring of ticks, the four arcs of the logo, the brain, firing nodes) ----
+// ---- hero emblem (brain centred on the disc: its box centre is (100, 98.03)): the SYNAPSE mark, drawn live (ring of ticks, the four arcs of the logo, the brain, firing nodes) ----
 const ARCS = [['M10.88,87.47 A90,90 0 0 1 87.47,10.88', '#F7B23E'], ['M112.53,10.88 A90,90 0 0 1 189.12,87.47', '#9B6BFF'],
   ['M189.12,112.53 A90,90 0 0 1 112.53,189.12', '#F2665E'], ['M87.47,189.12 A90,90 0 0 1 10.88,112.53', '#2EC4B6']];
 const BRAIN = ['M96,52 C80,44 60,50 54,66 C42,70 38,86 44,98 C36,110 42,128 56,132 C60,146 78,152 96,144 Z',
@@ -91,7 +91,7 @@ function emblem() {
   <g class="sx-arcs" fill="none" stroke-width="7.5" stroke-linecap="round" transform="translate(100,100) scale(1.04) translate(-100,-100)">
     ${ARCS.map(([d, c]) => `<path d="${d}" stroke="${c}"/>`).join('')}</g>
   <circle cx="100" cy="100" r="84" class="sx-disc"/>
-  <g transform="translate(100,98) scale(.9) translate(-100,-98)">
+  <g transform="translate(100,100) scale(.9) translate(-100,-98.03)">
     <g fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" class="sx-brain">${BRAIN.map((d) => `<path d="${d}"/>`).join('')}</g>
     <path d="M100 50 L100 146" stroke="url(#sx-axon)" stroke-width="3" stroke-linecap="round" class="sx-axon"/>
     ${NODES.map(([x, y, c], i) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${c}" class="sx-node" style="animation-delay:${(i * 0.45).toFixed(2)}s"/>`).join('')}

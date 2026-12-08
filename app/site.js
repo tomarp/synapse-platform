@@ -38,25 +38,52 @@ export function scrollToId(id, instant = false) {
   window.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
 }
 
+// Deck of stacked sections. Each stacked sheet is a card that stops a little lower than the one before it, so the top
+// edges of the cards already read stay visible above it, narrower and darker the further back they are.
+const DECK_TOP = 88;          // where the second card stops (below the floating header); the first stops at 0
+const DECK_STEP = 14;         // each further card stops this much lower
+const DECK_MAX = 6;           // deeper cards share the last position
+
 /**
- * Stacked sections: each direct child of `container` with class "sheet" stays in place once fully read, and the next
- * one slides over it; the covered sheet recedes slightly (CSS reads --cover, 0 to 1). Sheets taller than the screen
- * scroll to their end first: their sticky top is the screen height minus their own height. Sheets with
- * data-stack="fit" scroll normally when they are taller than the screen, and sheets with data-stack="flow" always do
- * (a form must never be covered while it is filled in).
+ * Stacked sections: each direct child of `container` with class "sheet" becomes a card that sticks at its place in the
+ * deck and fills the rest of the screen. Content longer than the card scrolls inside it (a spacer after the card gives
+ * the page the scroll distance), then the next card slides over it and the covered cards recede (CSS reads --depth
+ * and --dim). Sheets with data-stack="flow" are not cards and scroll normally (a form must never be covered while it
+ * is filled in).
  */
 export function stackSections(container) {
-  const sheets = [...container.children].filter((n) => n.classList.contains('sheet'));
+  const cards = [];
+  let k = 0;
+  for (const sheet of [...container.children]) {
+    if (!sheet.classList.contains('sheet')) continue;
+    if (sheet.dataset.stack === 'flow') { sheet.classList.add('sheet--flow'); continue; }
+    const inner = h('div', { class: 'sheet__inner' });
+    inner.append(...sheet.childNodes);
+    sheet.append(inner);
+    const spacer = h('div', { class: 'sheet-spacer', 'aria-hidden': 'true' });
+    sheet.after(spacer);
+    const depth = Math.min(k, DECK_MAX);
+    cards.push({ sheet, inner, spacer, top: depth === 0 ? 0 : DECK_TOP + (depth - 1) * DECK_STEP, start: 0, extra: 0 });
+    sheet.classList.add('sheet--card');
+    k += 1;
+  }
   let frame = 0;
   function layout() {
+    for (const c of cards) {
+      const face = innerHeight - c.top;
+      const cs = getComputedStyle(c.sheet);
+      const content = c.inner.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      c.sheet.style.top = `${c.top}px`;
+      c.sheet.style.height = `${face}px`;
+      c.extra = Math.max(0, Math.ceil(content - face));
+      c.spacer.style.height = `${c.extra}px`;
+    }
+    // document position at which each card has arrived at its place (its content starts there)
     let y = container.getBoundingClientRect().top + scrollY;
+    const cardOf = new Map(cards.map((c) => [c.sheet, c]));
     for (const child of container.children) {
-      if (child.classList.contains('sheet')) {
-        natural.set(child, y);
-        const flow = child.dataset.stack === 'flow' || (child.dataset.stack === 'fit' && child.offsetHeight > innerHeight);
-        child.classList.toggle('sheet--flow', flow);
-        child.style.top = flow ? '' : `${Math.min(0, innerHeight - child.offsetHeight)}px`;
-      }
+      const c = cardOf.get(child);
+      if (c) { c.start = y - c.top; natural.set(child, c.start); } else if (child.classList.contains('sheet')) natural.set(child, y);
       y += child.offsetHeight;
     }
     paint();
@@ -64,18 +91,27 @@ export function stackSections(container) {
   function paint() {
     frame = 0;
     if (!container.isConnected) { removeEventListener('scroll', schedule); removeEventListener('resize', layout); observer.disconnect(); return; }
-    sheets.forEach((sheet, i) => {
-      const next = sheets[i + 1];
-      // The covered sheet starts to recede once the next one has risen past 60% of the screen height.
-      const start = innerHeight * 0.6;
-      const p = next ? Math.min(1, Math.max(0, (start - (natural.get(next) - scrollY)) / start)) : 0;
-      const value = p.toFixed(3);
-      if (sheet.style.getPropertyValue('--cover') !== value) sheet.style.setProperty('--cover', value);
+    // arrival of each card: 0 while it is below the screen's lower part, 1 once it sits at its place in the deck
+    const arrive = cards.map((c) => {
+      const y = c.start + c.top - scrollY;                         // where the card's top would be without sticking
+      const from = innerHeight * 0.75;
+      return Math.min(1, Math.max(0, (from - y) / Math.max(1, from - c.top)));
+    });
+    cards.forEach((c, i) => {
+      const inside = Math.min(c.extra, Math.max(0, scrollY - c.start));
+      c.inner.style.transform = inside ? `translateY(${-inside}px)` : '';
+      let depth = 0;
+      for (let j = i + 1; j < cards.length; j++) depth += arrive[j];
+      const d = Math.min(depth, 4).toFixed(3);
+      if (c.sheet.style.getPropertyValue('--depth') !== d) {
+        c.sheet.style.setProperty('--depth', d);
+        c.sheet.style.setProperty('--dim', Math.min(depth, 1).toFixed(3));
+      }
     });
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(paint); }
   const observer = new ResizeObserver(() => layout());
-  sheets.forEach((s) => observer.observe(s));
+  cards.forEach((c) => observer.observe(c.inner));
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', layout);
   layout();

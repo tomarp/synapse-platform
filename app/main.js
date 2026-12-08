@@ -163,7 +163,7 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
   sel.addEventListener('change', draw);
   fieldsBox.addEventListener('change', drawExtras);
   draw();
-  const go = h('button', { type: 'button', class: 'btn primary big' }, demo ? '▶ Start the demo' : '▶ Start session');
+  const go = h('button', { type: 'button', class: 'btn primary big btn--live' }, h('span', { class: 'live-dot', 'aria-hidden': 'true' }), demo ? 'Start the demo' : 'Start session');
   const msg = h('p', { class: 'warn' });
   go.addEventListener('click', async () => {
     if (!pid.value.trim() || !sid.value.trim()) { msg.textContent = 'Please enter a participant ID and a session ID.'; return; }
@@ -203,7 +203,7 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
         h('li', {}, 'Check the headphones and the volume with the sound check.'), h('li', {}, 'After the session, download the data from Recordings.'))),
     h('label', { class: 'check' }, fs, ' Full screen (recommended)'),
     msg,
-    h('div', { class: 'actions' }, go, demo ? h('a', { class: 'btn', href: '#/platform' }, 'Real session instead') : h('a', { class: 'btn', href: '#/demo' }, 'Quick demo')));
+    h('div', { class: 'actions setup-actions' }, go, demo ? h('a', { class: 'btn big', href: '#/platform' }, 'Real session instead') : h('a', { class: 'btn big', href: '#/demo' }, 'Quick demo')));
 
   const consoleSheet = h('section', { class: 'sheet sheet--first console', id: 'console', 'data-stack': 'flow' },
     h('div', { class: 'welcome__glow', 'aria-hidden': 'true' }),

@@ -43,7 +43,7 @@ export function platformNav(current, { onPage = null } = {}) {
   return h('nav', { class: 'console__nav', 'aria-label': 'Platform' },
     onPage ? jump('recordings', 'Recordings', count) : item('data', '#/data', 'Recordings', count),
     onPage ? jump('details', 'Details') : null,
-    current === 'start' ? item('demo', '#/demo', 'Demo') : item('start', '#/platform', 'New session'),
+    onPage ? null : item('start', '#/platform', 'New session'),
     item('designer', '#/designer', 'Designer'), item('guide', '#/guide', 'Guide'), onPage ? null : item('about', '#/about', 'About'));
 }
 
