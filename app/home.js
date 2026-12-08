@@ -1,7 +1,8 @@
-// Start page (hero, numbers, the platform), what the platform does, the tasks (live previews, one-minute try-outs), the SYNAPSE study,
-// how it works, privacy, funders and citation.
+// Project page (#/): overview, research outputs with citations, the tasks, the SYNAPSE study, a session explorer, the
+// platform and the workflow, as stacked sections with a section tracker (same design as neurosync.ptomar.com).
 import { APP_VERSION, doiUrl, OUTPUTS, PROJECT_FULL } from './info.js';
 import { footer, nav } from './nav.js';
+import { arrow, copyButton, ext, external, revealOnScroll, scrollToId, sectionHead, sectionTracker, stackSections } from './site.js';
 import { socialLinks } from './social.js';
 import { COLOURS, STROOP_EMOTIONAL, VISUAL_COUNT, VISUAL_SHAPE } from './stimuli.js';
 import { clear, h } from './util.js';
@@ -99,185 +100,200 @@ function emblem() {
   return box;
 }
 
-const arrow = () => {
-  const s = h('span', { class: 'ic', 'aria-hidden': 'true' });
-  s.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  return s;
-};
-const extIc = () => {
-  const s = h('span', { class: 'ic ext', 'aria-hidden': 'true' });
-  s.innerHTML = '<svg viewBox="0 0 16 16"><path d="M6 3H3.5A.5.5 0 0 0 3 3.5v9a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V10M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  return s;
-};
-
 // ---- page ---------------------------------------------------------------------------------------------------
-export function renderHome(root, { author, paused }) {
-  stopPreviews();
-  const detail = h('div', { class: 'tl-detail' });
-  const showSeg = (s, btn) => {
-    clear(detail).append(h('h3', {}, `${s.title} · ${s.min} min`), h('p', {}, s.text));
-    btn.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
-  };
-  const total = SESSION.reduce((n, s) => n + s.min, 0);
-  const timeline = h('div', { class: 'timeline' }, ...SESSION.map((s) => {
-    const b = h('button', { class: `tl-seg ${s.kind}`, style: { flexGrow: s.min }, title: s.title }, h('span', {}, s.label), h('small', {}, `${s.min}′`));
-    b.addEventListener('click', () => showSeg(s, b));
-    b.addEventListener('mouseenter', () => showSeg(s, b));
-    return b;
-  }));
-  const page = h('div', { class: 'home' },
-    nav({ overlay: true }),
-    h('header', { class: 'site-hero' },
-      h('div', { class: 'site-hero__glow' }),
-      h('div', { class: 'site-hero__in' },
-        emblem(),
-        h('p', { class: 'kicker hero-kicker reveal' }, ...acronym(PROJECT_FULL)),
-        h('h1', { class: 'hero-title reveal' }, 'Design, run and share cognitive experiments, ', h('span', { class: 'grad-text' }, 'privately and locally.')),
-        h('p', { class: 'hero-sub reveal' }, 'Assemble a session from established task paradigms and questionnaires, run it on any laptop, and export ',
-          'analysis-ready data. No installation, no server, and no participant data leaving your computer.'),
-        h('div', { class: 'row hero-cta reveal' },
-          h('a', { class: 'btn primary big', href: '#/demo' }, 'Explore the demo', arrow()),
-          h('a', { class: 'btn big', href: '#/designer' }, 'Design an experiment', arrow())),
-        h('nav', { class: 'quick reveal', 'aria-label': 'Quick access' },
-          h('span', { class: 'quick__label' }, 'Quick access'),
-          h('ul', {}, ...[['#/start', 'Start a session'], ['#tasks', 'Tasks'], ['#study', 'Study'], ['#/data', 'Data'], ['#/guide', 'Guide'],
-            ['https://github.com/tomarp/synapse-platform', 'Code', true], ['#cite', 'Cite']]
-            .map(([href, label, ext]) => h('li', {}, h('a', ext ? { href, target: '_blank', rel: 'noopener' } : { href }, label, ext ? extIc() : null))))))),
-    h('section', { class: 'numbers', 'aria-label': 'In numbers' },
-      h('div', { class: 'numbers__in' }, ...[[String(TASKS.length), 'task paradigms, each with a one-minute try-out'], [`≤ ${SESSION.reduce((n, x) => n + x.min, 0)} min`, 'full SYNAPSE session, ready to run'],
-        ['3', 'browser engines tested (Chromium, Firefox, WebKit)'], ['0', 'servers: data stay in the browser'], [`v${APP_VERSION}`, 'open source under the MIT licence']]
-        .map(([v, l]) => h('div', { class: 'num' }, h('span', { class: 'num__v' }, v), h('span', { class: 'num__l' }, l))))),
-    h('section', { class: 'band', id: 'platform' },
-      h('div', { class: 'split' },
-        h('div', { class: 'reveal' },
-          h('p', { class: 'kicker' }, 'The platform'),
-          h('h2', {}, 'A whole session in one browser tab'),
-          h('p', { class: 'muted' }, 'Questionnaires, rest baselines, tasks and soundscapes run as one protocol in a fixed or counterbalanced order. ',
-            'Every response and event is time-stamped and kept with the protocol and the random seed that produced the trial lists.'),
-          h('ul', { class: 'checks' }, ...['9 task paradigms, optional practice with feedback', 'Shareable protocol files', 'Reproducible, seeded trial lists', 'Open source · MIT']
-            .map((x) => h('li', {}, x)))),
-        h('div', { class: 'mock reveal', 'aria-hidden': 'true' },
-          h('div', { class: 'mock-bar' }, h('i'), h('i'), h('i'), h('span', {}, 'SYNAPSE · Step 6 of 15 · Colour task')),
-          h('div', { class: 'mock-progress' }, ...Array.from({ length: 15 }, (_, k) => h('i', { class: k < 5 ? 'done' : k === 5 ? 'now' : '' }))),
-          h('div', { class: 'mock-body' }, preview('stroop'),
-            h('div', { class: 'mock-buttons' }, ...['RED', 'GREEN', 'BLUE', 'YELLOW'].map((c) => h('span', {}, c)))),
-          h('div', { class: 'mock-foot' }, h('span', {}, '⏱ 4:12'), h('span', {}, 'Trial 23 / 60'), h('span', {}, '● recording locally'))))),
-    paused.length ? h('section', { class: 'band' }, h('div', { class: 'card warnbox' }, h('h3', {}, 'Unfinished sessions'),
-      ...paused.map((s) => h('div', { class: 'row space' },
-        h('span', {}, `${s.participant_id} · ${s.session_id} · ${s.protocol.name} · step ${s.current_step + 1} of ${s.protocol.steps.length}`),
-        h('a', { class: 'btn small', href: `#/resume/${s.id}` }, 'Resume'))))) : null,
-    h('section', { class: 'band', id: 'tasks' },
-      h('div', { class: 'section-head reveal' }, h('p', { class: 'kicker' }, 'Task paradigms'), h('h2', {}, 'The tasks'),
-        h('p', { class: 'muted' }, 'Each task can be tried on its own in about a minute. You get your accuracy and response times at the end; nothing is saved.')),
-      h('div', { class: 'task-grid' }, ...TASKS.map((t) => h('article', { class: 'task-card reveal' },
-        preview(t.preview),
-        h('div', { class: 'task-body' }, h('span', { class: 'tag' }, t.measures), h('h3', {}, t.name), h('p', {}, t.text),
-          h('a', { class: 'btn small', href: `#/try/${t.key}` }, 'Try it · 1 min', arrow())))))),
-    h('section', { class: 'band', id: 'study' },
-      h('div', { class: 'section-head reveal' }, h('p', { class: 'kicker' }, 'Case study'),
-        h('h2', {}, 'Built for the SYNAPSE study'),
-        h('p', { class: 'muted' }, 'The platform was developed to run the SYNAPSE study at the Technical University of Denmark (June 2025); its first version presented ',
-          'every task and questionnaire of the 20 sessions. The study session ships with the current version as a ready-to-run protocol.')),
-      h('div', { class: 'study-grid' },
-        h('article', { class: 'card study-card reveal' },
-          h('div', { class: 'card-label' }, 'The study'),
-          h('h3', {}, 'SYNAPSE · DTU, June 2025'),
-          h('p', { class: 'muted small' }, PROJECT_FULL),
-          h('p', {}, 'Occupants experience light, sound, heat and air together, yet most studies change one at a time. In SYNAPSE, ten adults ',
-            'each completed two sessions in a simulated office: one under warm (2014 K) and one under cool (6250 K) LED light, each with two ',
-            'urban soundscapes (cafeteria babble, road traffic), while temperature, humidity and air quality were monitored.'),
-          h('p', {}, 'Alongside the tasks and questionnaires run on this platform, the study recorded EEG (Muse S), wrist physiology (ActiGraph LEAP), ',
-            'facial thermography (FLIR thermal camera) and room conditions (ATMOCUBE).'),
-          h('div', { class: 'facts' },
-            ...[['10', 'participants'], ['20', 'sessions'], ['8,172', 'task responses'], ['15.6 h', 'EEG']].map(([n, l]) => h('div', {}, h('strong', {}, n), h('span', {}, l)))),
-          h('div', { class: 'row study-links' },
-            ...OUTPUTS.slice(1).map((o) => h('a', { class: 'btn small', href: doiUrl(o.doi), target: '_blank', rel: 'noopener' }, `${o.kind} · ${o.where} ↗`)))),
-        h('article', { class: 'card study-card reveal' },
-          h('div', { class: 'card-label' }, 'How the platform ran it'),
-          h('h3', {}, `One session · up to ${total} minutes`),
-          h('p', { class: 'small muted' }, 'Median 40 minutes in the study. Point at or tap a block.'),
-          timeline, detail,
-          h('a', { class: 'btn primary', href: '#/demo' }, 'Run the study session as a demo', arrow()))),
-      h('div', { class: 'domains reveal' },
-        ...[['◐', 'Multi-domain IEQ', 'Lighting colour (visual) and soundscapes (acoustic) varied together, with temperature, humidity and air quality monitored: combined effects instead of one domain at a time.'],
-          ['⧉', 'Building informatics', 'Occupant streams (tasks, EEG, wrist physiology, facial thermography, questionnaires) time-aligned with room sensors and published as a machine-readable BIDS dataset.'],
-          ['⌂', 'Occupant-centric operation', 'A basis for data-driven comfort and performance models, adaptive building control and human-in-the-loop digital twins.']]
-          .map(([i, tt, x]) => h('div', { class: 'domain' }, h('span', { class: 'domain-ic' }, i), h('h3', {}, tt), h('p', {}, x))))),
-    h('section', { class: 'band', id: 'how' },
-      h('div', { class: 'section-head reveal' }, h('p', { class: 'kicker' }, 'Workflow'), h('h2', {}, 'How it works')),
-      h('div', { class: 'steps3' },
-        ...[['1', 'Design', 'Start from a template, then choose tasks, order, trial numbers, practice and feedback, questionnaires (or your own questions), conditions and soundscapes. Preview any step. Share the protocol as a file.', '#/designer', 'Open the designer'],
-          ['2', 'Run', 'Enter the participant and session, go full screen, and hand over. Responses by keyboard or mouse; interrupted sessions can be resumed.', '#/start', 'Start a session'],
-          ['3', 'Download', 'A quick summary per task, one ZIP per session, or all sessions combined in analysis-ready CSV tables (trials, answers, events).', '#/data', 'Go to data']]
-          .map(([n, t, x, href, cta]) => h('div', { class: 'card step-card reveal' }, h('span', { class: 'step-n' }, n), h('h3', {}, t), h('p', {}, x),
-            h('a', { href, class: 'link' }, cta, arrow())))),
-      h('div', { class: 'two-col small-gap' },
-        h('div', { class: 'card reveal' }, h('h3', {}, '🔒 Privacy'), h('p', {}, 'Everything runs in the browser. No data leave the computer until you download them. ',
-          'Use participant codes, not names.')),
-        h('div', { class: 'card reveal' }, h('h3', {}, '⏱ Timing'), h('p', {}, 'Response times run from the first painted frame of the stimulus (performance.now()). ',
-          'Use a wired keyboard and a fixed screen for the best precision.')))),
-    citeSection(author),
-    footer());
-  clear(root).append(page);
-  showSeg(SESSION[3], timeline.children[3]);
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('shown'); io.unobserve(e.target); } }), { threshold: 0.12 });
-  page.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-  page.querySelectorAll('a[href^="#"]:not([href^="#/"])').forEach((a) => a.addEventListener('click', (e) => {
-    e.preventDefault();
-    document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
-  }));
+/** Sections of the project page, in order; the section tracker follows this list. */
+export const PROJECT_SECTIONS = [['top', 'Overview'], ['outputs', 'Outputs'], ['tasks', 'Tasks'], ['study', 'Study'], ['session', 'Session'],
+  ['platform', 'Platform'], ['workflow', 'Workflow']];
+
+const LIGHT = { warm: { name: 'Warm', spec: 'Warm white LED · 2014 K' }, cool: { name: 'Cool', spec: 'Cool white LED · 6250 K' } };
+const LOGGED = { q: ['Answers', 'Start and end time'], rest: ['Start and end time'], task: ['Responses', 'Response times', 'Accuracy', 'Soundscape'] };
+const SEG_KIND = { q: 'survey', rest: 'rest', task: 'task' };
+
+/** Interactive session timeline with a lighting switch (the light only tints this page). */
+function sessionExplorer() {
+  let light = 'warm';
+  let current = 'R1';
+  const detail = h('div', { class: 'phase-detail', 'aria-live': 'polite' });
+  const bar = h('div', { class: 'blocks', role: 'tablist', 'aria-label': 'Session blocks' });
+  const lightInfo = h('p', { class: 'light-info mono' });
+  const lightBtns = Object.keys(LIGHT).map((id) => h('button', {
+    type: 'button', class: `light-btn light-btn--${id}`, 'aria-pressed': 'false', onclick: () => { light = id; paint(); },
+  }, LIGHT[id].name));
+  function paint() {
+    document.body.dataset.light = light;
+    lightBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.classList.contains(`light-btn--${light}`))));
+    lightInfo.textContent = `${LIGHT[light].spec} · 10 sessions`;
+    bar.querySelectorAll('.block').forEach((sg) => {
+      const on = sg.dataset.id === current;
+      sg.classList.toggle('is-on', on); sg.setAttribute('aria-selected', String(on)); sg.tabIndex = on ? 0 : -1;
+    });
+    const b = SESSION.find((x) => x.id === current);
+    const i = SESSION.indexOf(b);
+    clear(detail).append(
+      h('p', { class: 'kicker' }, `Block ${i + 1} of ${SESSION.length} · ${b.min} min`),
+      h('h3', { class: 'h3' }, b.title),
+      h('p', {}, b.text),
+      h('p', { class: 'stim mono' }, `◐ ${LIGHT[light].name.toLowerCase()} lighting throughout`),
+      h('div', { class: 'chips' }, h('span', { class: 'chips__label mono' }, 'Logged by the platform'), ...LOGGED[b.kind].map((r) => h('span', { class: 'chip' }, r))));
+  }
+  SESSION.forEach((b, i) => {
+    const seg = h('button', {
+      type: 'button', role: 'tab', class: `block block--${SEG_KIND[b.kind]}`, 'data-id': b.id, style: { flexGrow: b.min }, 'aria-label': `${b.title}, ${b.min} minutes`,
+      onclick: () => { current = b.id; paint(); },
+      onkeydown: (e) => {
+        const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return;
+        current = SESSION[(i + k + SESSION.length) % SESSION.length].id; paint(); bar.querySelector('.is-on')?.focus();
+      },
+    }, h('span', { class: 'block__name' }, b.label), h('span', { class: 'block__time mono' }, `${b.min} min`));
+    bar.append(seg);
+  });
+  paint();
+  return h('div', { class: 'explorer reveal' },
+    h('div', { class: 'explorer__top' },
+      h('div', { class: 'light-switch', role: 'group', 'aria-label': 'Lighting condition' }, h('span', { class: 'mono' }, 'Lighting'), ...lightBtns),
+      lightInfo),
+    bar,
+    h('p', { class: 'blocks__note mono' }, 'Block length = time limit in the SYNAPSE protocol · hatched = questionnaire · click a block'),
+    detail);
 }
 
-// ---- author, citation, related outputs ---------------------------------------------------------------------
+const KIND_LABEL = { Paper: 'Article' };
+
+/** One open research output: what it is, where it lives, and a ready-made citation. */
+function outputCard(o) {
+  const kind = o.kind.toLowerCase();
+  return h('article', { class: `card output kind-${kind} reveal` },
+    h('p', { class: 'kicker' }, KIND_LABEL[o.kind] || o.kind),
+    h('h3', { class: 'h3' }, o.title),
+    h('p', {}, o.note),
+    h('p', { class: 'card__id mono' }, `${o.where} · ${o.doi}`),
+    h('div', { class: 'output__actions' },
+      ext(doiUrl(o.doi), [h('span', {}, o.action), external()], { class: 'btn btn--line btn--sm' }),
+      copyButton(o.cite.apa, `citation of the ${kind} (APA)`, 'Cite'),
+      copyButton(o.cite.bibtex, `BibTeX entry of the ${kind}`, 'BibTeX')),
+    h('p', { class: 'output__cite' }, o.cite.apa));
+}
+
+/** The four citable outputs (software, article, dataset, protocol) as cards. */
+export const outputCards = () => h('div', { class: 'grid grid--2' }, ...OUTPUTS.map(outputCard));
+
+const STUDY_FACTS = [['10', 'participants'], ['20', 'sessions'], ['8,172', 'task responses'], ['15.6 h', 'of EEG']];
+const DOMAINS = [
+  ['Multi-domain IEQ', 'Lighting colour (visual) and soundscapes (acoustic) varied together, with temperature, humidity and air quality monitored: combined effects instead of one domain at a time.'],
+  ['Building informatics', 'Occupant streams (tasks, EEG, wrist physiology, facial thermography, questionnaires) time-aligned with room sensors and published as a machine-readable BIDS dataset.'],
+  ['Occupant-centric operation', 'A basis for data-driven comfort and performance models, adaptive building control and human-in-the-loop digital twins.']];
+const WORKFLOW = [
+  ['Design', 'Start from a template, then choose tasks, order, trial numbers, practice and feedback, questionnaires (or your own questions), conditions and soundscapes. Preview any step and share the protocol as a file.', '#/designer', 'Open the designer'],
+  ['Run', 'Enter the participant and session, go full screen, and hand over. Responses by keyboard or mouse; an interrupted session can be resumed.', '#/platform', 'Start a session'],
+  ['Download', 'A quick summary per task, one ZIP per session, or all sessions combined in analysis-ready CSV tables (trials, answers, events).', '#/data', 'Recordings'],
+  ['Privacy', 'Everything runs in the browser. No data leave the computer until you download them. Use participant codes, not names.', '#/about', 'About the platform'],
+  ['Timing', 'Response times run from the first painted frame of the stimulus (performance.now()). Use a wired keyboard and a fixed screen for the best precision.', '#/about', 'Timing details']];
+
+export function renderHome(root) {
+  stopPreviews();
+  const total = SESSION.reduce((n, x) => n + x.min, 0);
+  const quick = (node) => h('li', {}, node);
+  const paper = OUTPUTS.find((o) => o.kind === 'Paper');
+  const page = h('main', { class: 'site site--project home' },
+    h('div', { class: 'sheet sheet--first', id: 'top' },
+      h('section', { class: 'hero hero--full' },
+        h('div', { class: 'hero__glow', 'aria-hidden': 'true' }),
+        h('div', { class: 'hero__in wrap' },
+          emblem(),
+          h('p', { class: 'kicker hero-kicker' }, ...acronym(PROJECT_FULL)),
+          h('h1', { class: 'h1 hero__title' }, 'Design, run and share cognitive experiments, ', h('span', { class: 'grad' }, 'privately and locally')),
+          h('p', { class: 'hero__sub' }, 'Assemble a session from established task paradigms and questionnaires, run it on any laptop, and export ',
+            'analysis-ready data. No installation, no server, and no participant data leaving your computer.'),
+          h('div', { class: 'cta-row' },
+            h('a', { class: 'btn btn--solid', href: '#/demo' }, 'Explore the demo', arrow()),
+            h('a', { class: 'btn btn--line', href: '#/platform' }, 'Open the platform', arrow())),
+          h('nav', { class: 'quick', 'aria-label': 'Quick access' },
+            h('span', { class: 'quick__label mono' }, 'Quick access'),
+            h('ul', {},
+              quick(h('button', { type: 'button', onclick: () => scrollToId('tasks') }, 'Tasks')),
+              quick(h('a', { href: '#/designer' }, 'Designer')),
+              quick(ext(doiUrl(paper.doi), [h('span', {}, 'Article'), external()])),
+              quick(ext('https://github.com/tomarp/synapse-platform', [h('span', {}, 'Code'), external()])),
+              quick(h('button', { type: 'button', onclick: () => scrollToId('outputs') }, 'Cite')))))),
+      h('section', { class: 'numbers' }, h('div', { class: 'wrap numbers__in' },
+        ...[[String(TASKS.length), 'task paradigms, each with a one-minute try-out'], [`≤ ${total} min`, 'full SYNAPSE session, ready to run'],
+          ['3', 'browser engines tested (Chromium, Firefox, WebKit)'], ['0', 'servers: data stay in the browser'], [`v${APP_VERSION}`, 'open source under the MIT licence']]
+          .map(([v, l]) => h('div', { class: 'num reveal' }, h('span', { class: 'num__v' }, v), h('span', { class: 'num__l' }, l)))))),
+
+    h('section', { class: 'section sheet', id: 'outputs' }, h('div', { class: 'wrap' },
+      sectionHead('Open research outputs', 'Software, article, data and protocol',
+        'Everything needed to use, cite or repeat the work is published with a persistent identifier. Each card carries its citation.'),
+      outputCards())),
+
+    h('section', { class: 'section section--band sheet', id: 'tasks' }, h('div', { class: 'wrap' },
+      sectionHead('Task paradigms', 'Nine tasks, each tried in a minute',
+        'Each task can be tried on its own. You get your accuracy and response times at the end; nothing is saved.'),
+      h('div', { class: 'task-grid' }, ...TASKS.map((t) => h('article', { class: 'task-card reveal' },
+        preview(t.preview),
+        h('div', { class: 'task-body' }, h('span', { class: 'tag mono' }, t.measures), h('h3', { class: 'h3' }, t.name), h('p', {}, t.text),
+          h('a', { class: 'btn btn--line btn--sm', href: `#/try/${t.key}` }, 'Try it · 1 min', arrow()))))))),
+
+    h('section', { class: 'section sheet', id: 'study' }, h('div', { class: 'wrap' },
+      sectionHead('Case study', 'Built for the SYNAPSE study',
+        'Occupants experience light, sound, heat and air together, yet most studies change one at a time. In SYNAPSE (Technical University of Denmark, June 2025), ten adults each completed two sessions in a simulated office: one under warm and one under cool LED light, each with two urban soundscapes, while temperature, humidity and air quality were monitored. The first version of this platform presented every task and questionnaire.'),
+      h('div', { class: 'board board--4' }, ...STUDY_FACTS.map(([v, l]) => h('div', { class: 'stat-card reveal' }, h('span', { class: 'stat-card__big mono' }, v), h('span', { class: 'stat-card__sub' }, l)))),
+      h('ol', { class: 'flow' }, ...DOMAINS.map(([t, d], i) => h('li', { class: 'flow__step reveal' }, h('span', { class: 'flow__n mono' }, `0${i + 1}`), h('h3', { class: 'h3' }, t), h('p', {}, d)))),
+      h('p', { class: 'fine reveal' }, 'Alongside the tasks and questionnaires, the study recorded EEG (Muse S), wrist physiology (ActiGraph LEAP), facial thermography (FLIR thermal camera) and room conditions (ATMOCUBE). ',
+        'Data: ', ext(doiUrl(OUTPUTS.find((o) => o.kind === 'Dataset').doi), 'SYNAPSE dataset (Zenodo)'), ' · procedure: ',
+        ext(doiUrl(OUTPUTS.find((o) => o.kind === 'Protocol').doi), 'protocols.io'), '.'))),
+
+    h('section', { class: 'section section--band sheet', id: 'session' }, h('div', { class: 'wrap' },
+      sectionHead('Inside a session', `One session, seven blocks, up to ${total} minutes`,
+        'Choose a lighting condition and click any block to see what the participant did and what the platform logged. The median session in the study took 40 minutes.'),
+      sessionExplorer(),
+      h('div', { class: 'cta-row reveal' }, h('a', { class: 'btn btn--solid', href: '#/demo' }, 'Run the study session as a demo', arrow())))),
+
+    h('section', { class: 'section sheet', id: 'platform' }, h('div', { class: 'wrap split' },
+      h('div', { class: 'reveal' },
+        h('p', { class: 'kicker' }, 'The software'),
+        h('h2', { class: 'h2' }, 'A whole session in one browser tab'),
+        h('p', { class: 's-lead' }, 'Questionnaires, rest baselines, tasks and soundscapes run as one protocol in a fixed or counterbalanced order. ',
+          'Every response and event is time-stamped and kept with the protocol and the random seed that produced the trial lists.'),
+        h('ul', { class: 'checks' }, ...['9 task paradigms, optional practice with feedback', 'Shareable protocol files', 'Reproducible, seeded trial lists', 'Open source · MIT']
+          .map((x) => h('li', {}, x))),
+        h('div', { class: 'cta-row' },
+          h('a', { class: 'btn btn--solid', href: '#/platform' }, 'Open the platform', arrow()),
+          ext('https://github.com/tomarp/synapse-platform', [h('span', {}, 'Source code'), external()], { class: 'btn btn--line' }))),
+      h('div', { class: 'reveal' }, productMock()))),
+
+    h('section', { class: 'section section--band sheet', id: 'workflow' }, h('div', { class: 'wrap' },
+      sectionHead('Workflow', 'Design, run, download'),
+      h('ol', { class: 'principles' }, ...WORKFLOW.map(([t, x, href, cta], i) => h('li', { class: 'reveal' },
+        h('span', { class: 'flow__n mono' }, String(i + 1).padStart(2, '0')), h('h3', { class: 'h3' }, t), h('p', {}, x),
+        h('a', { class: 'link', href }, cta, arrow())))))));
+  clear(root).append(nav(), page, sectionTracker(PROJECT_SECTIONS), footer());
+  stackSections(page);
+  revealOnScroll(root);
+}
+
+/** Illustrative screen of a running task, drawn in HTML with a live colour-word preview. */
+function productMock() {
+  return h('div', { class: 'mock', 'aria-hidden': 'true' },
+    h('div', { class: 'mock__bar' }, h('i'), h('i'), h('i'), h('span', { class: 'mono' }, 'synapse.ptomar.com · Step 6 of 15 · Colour task')),
+    h('div', { class: 'mock-progress' }, ...Array.from({ length: 15 }, (_, k) => h('i', { class: k < 5 ? 'done' : k === 5 ? 'now' : '' }))),
+    h('div', { class: 'mock-body' }, preview('stroop'),
+      h('div', { class: 'mock-buttons' }, ...['RED', 'GREEN', 'BLUE', 'YELLOW'].map((c) => h('span', {}, c)))),
+    h('div', { class: 'mock__log mono' },
+      h('span', {}, '00:21:04.118  trial      stroop_word  23/60'),
+      h('span', {}, '00:21:04.702  response   b            584 ms'),
+      h('span', { class: 'dim' }, '00:21:05.402  trial      stroop_word  24/60')));
+}
+
+// ---- author ------------------------------------------------------------------------------------------------
 export function authorCard(author) {
   return h('div', { class: 'card author-card' },
-    h('div', { class: 'card-label' }, 'Author'),
+    h('p', { class: 'kicker' }, 'Author'),
     h('div', { class: 'author' },
       h('div', { class: 'avatar' }, author.name.split(' ').map((w) => w[0]).join('')),
       h('div', {},
-        h('h3', {}, author.name),
+        h('h3', { class: 'h3' }, author.name),
         h('ul', { class: 'plain small' }, ...author.affiliations.map((a) => h('li', {}, a))),
         socialLinks(author))));
-}
-
-const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 3h9a2 2 0 0 1 2 2v11h-2V5H8V3Zm-3 4h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm0 2v11h9V9H5Z"/></svg>';
-const CHECK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>';
-
-/** Citation box (same for software, dataset, protocol): DOI badge, APA / BibTeX / RIS, copy button inside the frame. */
-export function citationCard(o, label = `Cite the ${o.kind.toLowerCase()}`) {
-  const text = h('pre', { class: 'cite-text' }, o.cite.apa);
-  const copy = h('button', { class: 'copy-btn', title: 'Copy citation', 'aria-label': `Copy ${o.kind.toLowerCase()} citation` });
-  copy.innerHTML = COPY_ICON;
-  const tip = h('span', { class: 'copy-tip' }, 'Copied');
-  copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(text.textContent); } catch {
-      const r = document.createRange(); r.selectNodeContents(text); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy');
-    }
-    copy.innerHTML = CHECK_ICON; copy.classList.add('done'); tip.classList.add('show');
-    setTimeout(() => { copy.innerHTML = COPY_ICON; copy.classList.remove('done'); tip.classList.remove('show'); }, 1600);
-  });
-  const tabs = h('div', { class: 'tabs', role: 'tablist' }, ...[['apa', 'APA'], ['bibtex', 'BibTeX'], ['ris', 'RIS']].map(([k, name]) =>
-    h('button', { class: `tab ${k === 'apa' ? 'on' : ''}`, role: 'tab', onclick: (e) => {
-      text.textContent = o.cite[k];
-      tabs.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === e.currentTarget));
-    } }, name)));
-  const badge = h('a', { class: 'doi-badge', href: doiUrl(o.doi), target: '_blank', rel: 'noopener', title: `Open on ${o.where}` },
-    h('span', {}, 'DOI'), h('span', {}, o.doi));
-  return h('div', { class: `card cite-card kind-${o.kind.toLowerCase()}` },
-    h('div', { class: 'row space' }, h('div', { class: 'card-label' }, label), badge),
-    h('div', { class: 'row space cite-tools' }, tabs, h('span', { class: 'muted small' }, o.where)),
-    h('div', { class: 'cite-frame' }, text, copy, tip),
-    h('p', { class: 'muted small cite-foot' }, o.note));
-}
-
-export const citeCard = () => citationCard(OUTPUTS[0], 'Cite this software');
-export const referenceList = () => h('div', { class: 'cite-grid' }, ...OUTPUTS.slice(1).map((o) => citationCard(o)));
-
-function citeSection(author) {
-  return h('section', { class: 'band', id: 'cite' },
-    h('div', { class: 'section-head reveal' }, h('p', { class: 'kicker' }, 'Open science'), h('h2', {}, 'Cite SYNAPSE'),
-      h('p', { class: 'muted' }, 'The platform, the article describing it, the dataset and the experimental protocol are published openly. Please cite the ones you use.')),
-    h('div', { class: 'cite-grid reveal' }, citeCard(), ...OUTPUTS.slice(1).map((o) => citationCard(o))));
 }
 
 /** "SYnergistic Neurophysiological …" with the letters of the acronym highlighted. */

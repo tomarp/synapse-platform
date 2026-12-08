@@ -108,13 +108,11 @@ def main(readme: bool) -> None:
         page.wait_for_timeout(800)
         if readme:
             shot(page, PLATFORM / "docs" / "screenshots" / "home.jpg")
-            page.locator(".task-card").first.scroll_into_view_if_needed()
-            page.evaluate("window.scrollBy(0, -90)")
-            page.wait_for_timeout(1200)
+            page.goto(url + "#/project/tasks")
+            page.wait_for_timeout(1500)
             shot(page, PLATFORM / "docs" / "screenshots" / "tasks.jpg")
-            page.evaluate("""() => { const h = [...document.querySelectorAll('h2')].find(e => e.textContent.trim() === 'Cite SYNAPSE');
-                window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 150); }""")
-            page.wait_for_timeout(800)
+            page.goto(url + "#/project/outputs")
+            page.wait_for_timeout(1500)
             shot(page, PLATFORM / "docs" / "screenshots" / "citation.jpg")
 
         # designer: Before / after template, step list with random-order badges and questionnaire steps
@@ -132,6 +130,7 @@ def main(readme: bool) -> None:
 
         # start page with the SYNAPSE protocol: conditions, sound check, checklist
         page.goto(url + "#/start")
+        expect(page.locator("#console h1")).to_have_text("New session")
         page.select_option("#protocol", label="SYNAPSE full session")
         page.fill("#participant", "P11")
         page.fill("#session", "A")
@@ -142,6 +141,7 @@ def main(readme: bool) -> None:
 
         # running task: word Stroop in the demo of the SYNAPSE session
         page.goto(url + "#/demo")
+        expect(page.locator("#console h1")).to_have_text("Demo session")
         page.uncheck("text=Full screen")
         page.click("button.btn.primary.big")
         page.click(".run-bar .ctl:has-text('Steps')")
@@ -161,6 +161,7 @@ def main(readme: bool) -> None:
         page.evaluate("p => localStorage.setItem('synapse.protocols', JSON.stringify([p]))", SHORT)
         page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('synapse.session')).forEach(k => localStorage.removeItem(k))")
         page.goto(url + "#/start")
+        expect(page.locator("#console h1")).to_have_text("New session")
         E.start_session(page, "Lighting study (example)", "P01", "1", {"lighting": "warm"})
         rng = random.Random(2025)
         for _ in range(3):
@@ -170,8 +171,8 @@ def main(readme: bool) -> None:
         page.click("form.questionnaire button[type=submit]")
         expect(page.locator("h1")).to_have_text("Thank You!")
         page.click(".run-bar button:has-text('Finish')")
-        expect(page.locator("h1")).to_have_text("Data")
-        page.wait_for_timeout(400)
+        expect(page.locator("#recordings h2")).to_have_text("Recorded sessions")
+        page.wait_for_timeout(800)
         shot(page, SCREENS / "data.png")
         browser.close()
     print("screenshots:", SCREENS, "(README too)" if readme else "")

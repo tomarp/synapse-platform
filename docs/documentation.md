@@ -182,6 +182,7 @@ app/                       application code (ES modules, no build step, no depen
   home.js                  home page (task previews, study timeline, partners)
   audio_store.js           researchers' own soundscape files (browser storage)
   designer.js              experiment designer
+  site.js                  website chrome: stacked sections, section tracker, copy buttons
   runner.js                runs a session: steps, time limits, soundscapes, logging, autosave
   protocol.js              step types and their parameters, protocol checks
   generators.js            trial lists (seeded, reproducible)
@@ -190,7 +191,7 @@ app/                       application code (ES modules, no build step, no depen
   storage.js               browser storage
   tasks/                   one module per step type
 styles/app.css             layout of all screens; light and dark theme of the session screens
-styles/site.css            website pages only (dark by default, light on request; body[data-ui="site"])
+styles/site.css            website pages only (dark; body[data-ui="site"])
 fonts/                     Geist and Geist Mono (SIL Open Font License 1.1, fonts/OFL.txt)
 protocols/                 built-in protocols
 questionnaires/            built-in questionnaires (SYNAPSE T0, T1, T2/T3)

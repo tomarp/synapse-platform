@@ -148,16 +148,16 @@ def run(engine: str, url: str) -> list[str]:
         expect(page.locator(".topnav .brand")).to_contain_text("SYNAPSE")
         expect(page.locator(".task-card")).to_have_count(9)
         expect(page.locator(".logo-tile img")).to_have_count(5)
-        for img in page.locator("img").all():                                  # every image on the page loads
-            img.scroll_into_view_if_needed()                                     # lazy images (footer logos) load once visible
-            try:
-                page.wait_for_function("i => i.complete && i.naturalWidth > 0", arg=img.element_handle(), timeout=5000)
-            except Exception:
-                raise AssertionError(img.get_attribute("src"))
+        # every image on the page loads (by file: rotating task previews replace their <img> elements)
+        srcs = page.eval_on_selector_all("img", "els => [...new Set(els.map((e) => e.getAttribute('src')))]")
+        for src in srcs:
+            ok = page.evaluate("s => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = s; })", src)
+            assert ok, src
         page.evaluate("p => localStorage.setItem('synapse.protocols', JSON.stringify([p]))", SHORT)
 
         # 1 -- short protocol to the end
         page.goto(url + "#/start")
+        expect(page.locator("#console h1")).to_have_text("New session")              # the platform page has replaced the project page
         start_session(page, "E2E short", "P99", "A", {"lighting": "cool", "order": "traffic_first"})
         expect(page.locator("body")).to_have_attribute("data-theme", "dark")
         assert not page.locator(".run-bar button:has-text('Continue')").is_visible(), "Continue must be hidden before the time limit"
@@ -183,7 +183,7 @@ def run(engine: str, url: str) -> list[str]:
         page.click(".run-bar button:has-text('Continue')")
         expect(page.locator("h1")).to_have_text("Thank You!")
         page.click(".run-bar button:has-text('Finish')")
-        expect(page.locator("h1")).to_have_text("Data")
+        expect(page.locator("#recordings h2")).to_have_text("Recorded sessions")      # platform page, at the recordings
         with page.expect_download() as dl:
             page.locator("tr.hl button:has-text('Download')").click()
         z = zipfile.ZipFile(dl.value.path())
@@ -215,6 +215,7 @@ def run(engine: str, url: str) -> list[str]:
 
         # 2 -- demo: full SYNAPSE session, skip every step
         page.goto(url + "#/demo")
+        expect(page.locator("#console h1")).to_have_text("Demo session")
         page.uncheck("text=Full screen")
         page.click("button.btn.primary.big")
         expect(page.locator(".run-counter")).to_have_text("Step 1 / 15")

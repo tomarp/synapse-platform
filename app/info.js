@@ -16,6 +16,7 @@ export const AUTHOR = {
   email: 'puneet.tomar@unipg.it',
   linkedin: 'https://www.linkedin.com/in/tomarp/',
   telegram: 'https://t.me/tomap',
+  github: 'https://github.com/tomarp',
 };
 
 export const SOFTWARE_DOI = '10.5281/zenodo.23768059';          // Zenodo DOI; always resolves to the latest version
@@ -45,16 +46,20 @@ function formats({ key, type, risType, authors, title, publisher, doi, apaType }
 
 // The citable outputs of the project, shown with the same citation box on the site.
 export const OUTPUTS = [
-  { kind: 'Software', where: 'Zenodo', doi: SOFTWARE_DOI, note: 'This platform. Code under the MIT licence.',
+  { kind: 'Software', where: 'Zenodo', doi: SOFTWARE_DOI, title: 'SYNAPSE experiment platform', action: 'View the archive',
+    note: 'This platform: source code of every release, under the MIT licence.',
     cite: formats({ key: 'tomar_2026_synapse_platform', type: 'software', risType: 'COMP', authors: 'one', title: 'SYNAPSE experiment platform',
       publisher: 'Zenodo', doi: SOFTWARE_DOI, apaType: 'Computer software' }) },
-  { kind: 'Paper', where: 'arXiv', doi: PAPER_DOI, note: 'Article describing this platform (preprint).',
+  { kind: 'Paper', where: 'arXiv', doi: PAPER_DOI, title: PAPER_TITLE, action: 'Read the article',
+    note: 'Article describing this platform: design, verification and limitations (preprint).',
     cite: formats({ key: 'tomar_2026_synapse_paper', type: 'misc', risType: 'UNPB', authors: 'one', title: PAPER_TITLE,
       publisher: 'arXiv', doi: PAPER_DOI, apaType: 'Preprint' }) },
-  { kind: 'Dataset', where: 'Zenodo', doi: '10.5281/zenodo.23458777', note: 'BIDS dataset recorded with version 1 of this platform (10 adults, 20 sessions).',
+  { kind: 'Dataset', where: 'Zenodo', doi: '10.5281/zenodo.23458777', title: DATASET_TITLE, action: 'Open the dataset',
+    note: 'BIDS dataset recorded with version 1 of this platform (10 adults, 20 sessions).',
     cite: formats({ key: 'tomar_2026_synapse_dataset', type: 'dataset', risType: 'DATA', authors: 'team', title: DATASET_TITLE,
       publisher: 'Zenodo', doi: '10.5281/zenodo.23458777', apaType: 'Data set' }) },
-  { kind: 'Protocol', where: 'protocols.io', doi: '10.17504/protocols.io.m7vznm25rvx1/v1', note: 'Step-by-step procedure of the SYNAPSE sessions, including this platform.',
+  { kind: 'Protocol', where: 'protocols.io', doi: '10.17504/protocols.io.m7vznm25rvx1/v1', title: PROTOCOL_TITLE, action: 'Read the protocol',
+    note: 'Step-by-step procedure of the SYNAPSE sessions, including this platform.',
     cite: formats({ key: 'tomar_2026_synapse_protocol', type: 'misc', risType: 'ELEC', authors: 'team', title: PROTOCOL_TITLE,
       publisher: 'protocols.io', doi: '10.17504/protocols.io.m7vznm25rvx1/v1', apaType: '' }) },
 ];

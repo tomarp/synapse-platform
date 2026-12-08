@@ -5,11 +5,17 @@
 - **Article**: the article describing the platform is on arXiv (arXiv:2612.03842,
   https://doi.org/10.48550/arXiv.2612.03842). It is cited on the site, in the README and as the preferred citation in
   `CITATION.cff`.
-- **Website design**: the researcher pages (home, demo, designer, data, guide, about) have a new look in the style of the
-  sister project NEUROSYNC: dark by default with a light theme on request, the Geist typeface (SIL Open Font License,
-  `fonts/`), a floating navigation bar, an animated SYNAPSE emblem, key numbers under the opening section and the partner
-  logos in the footer. The participant screens of a session, try-out or preview are unchanged: the new styles apply
-  only while a website page is shown (`body[data-ui="site"]`, `styles/site.css`).
+- **Website design**: the website follows the design of the sister project NEUROSYNC (neurosync.ptomar.com): dark only,
+  the Geist typeface (SIL Open Font License, `fonts/`), and a floating header with a Project | Platform switch.
+  - *Project* (`#/`): stacked sections (each slides over the previous one) with a section tracker in the left margin
+    (a floating pill on narrow screens): overview with an animated SYNAPSE mark and key numbers, research outputs with
+    ready-made citations (APA and BibTeX), the tasks, the SYNAPSE study, a session explorer, the platform and the workflow.
+  - *Platform* (`#/platform`, also `#/start`, `#/demo`, `#/data`): new session (setup form beside the protocol, the
+    sessions stored in this browser and the shortcuts), recorded sessions, and the protocol steps with operating notes,
+    as stacked sheets; the designer, guide and about pages share its header and navigation.
+  - Footer with partner logos and funding, and contact links as icon rows.
+  The participant screens of a session, try-out or preview are unchanged: the new styles apply only while a website page
+  is shown (`body[data-ui="site"]`, `styles/site.css`, `app/site.js`).
 
 ## 2.3.0 — 2026-12-01
 

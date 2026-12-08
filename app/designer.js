@@ -7,7 +7,7 @@ import {
 } from './protocol.js';
 import { AUDIO, BACKGROUNDS } from './stimuli.js';
 import { deleteProtocol, getPref, listProtocols, saveProtocol, setPref } from './storage.js';
-import { footer, nav } from './nav.js';
+import { footer, nav, platformNav } from './nav.js';
 import { TEMPLATES } from './templates.js';
 import { clear, deepCopy, download, h } from './util.js';
 
@@ -104,7 +104,7 @@ async function chooseStart() {
       ...mine.map((p) => h('div', { class: 'row space saved-row' }, h('span', {}, h('strong', {}, p.name), h('span', { class: 'muted small' }, ` · ${p.steps.length} steps`)),
         h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: () => { P = deepCopy(p); saved = JSON.stringify(strip(P)); render(); } }, 'Edit'),
           h('a', { class: 'btn small primary', href: `#/start/${encodeURIComponent(p.id)}` }, 'Run'))))) : null,
-    h('div', { class: 'row' }, importButton('Import a protocol file'))), footer());
+    h('div', { class: 'row' }, importButton('Import a protocol file'))), footer({ compact: true }));
 }
 
 function start(p, builtIn) {
@@ -127,7 +127,10 @@ function importButton(label) {
   return h('span', {}, h('button', { class: 'btn', onclick: () => fileIn.click() }, label), fileIn);
 }
 
-const header = (title) => h('div', { class: 'row space' }, h('h1', {}, title), h('a', { href: '#/guide', class: 'btn ghost' }, '? How to use the designer'));
+const header = (title) => h('div', { class: 'designer-head' },
+  h('p', { class: 'kicker' }, 'SYNAPSE experiment platform'),
+  h('div', { class: 'row space' }, h('h1', { class: 'h1 welcome__title' }, title), h('a', { href: '#/guide', class: 'btn ghost' }, '? How to use the designer')),
+  platformNav('designer'));
 
 // ---- step editor --------------------------------------------------------------------------------------------
 function paramInput(step, key, spec) {
@@ -398,7 +401,7 @@ function render() {
         !P.built_in && listProtocols().some((x) => x.id === P.id) ? h('button', { class: 'btn ghost', onclick: () => {
           if (confirm(`Delete "${P.name}" from this browser?`)) { deleteProtocol(P.id); setPref('draft', null); P = null; chooseStart(); }
         } }, 'Delete') : null,
-        h('button', { class: 'btn primary', disabled: errs.length > 0, onclick: save }, 'Save')))), footer());
+        h('button', { class: 'btn primary', disabled: errs.length > 0, onclick: save }, 'Save')))), footer({ compact: true }));
   touch();
 }
 
