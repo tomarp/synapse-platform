@@ -5,6 +5,11 @@
 - **Article**: the article describing the platform is on arXiv (arXiv:2612.03842,
   https://doi.org/10.48550/arXiv.2612.03842). It is cited on the site, in the README and as the preferred citation in
   `CITATION.cff`.
+- **Website design**: the researcher pages (home, demo, designer, data, guide, about) have a new look in the style of the
+  sister project NEUROSYNC: dark by default with a light theme on request, the Geist typeface (SIL Open Font License,
+  `fonts/`), a floating navigation bar, an animated SYNAPSE emblem, key numbers under the opening section and the partner
+  logos in the footer. The participant screens of a session, try-out or preview are unchanged: the new styles apply
+  only while a website page is shown (`body[data-ui="site"]`, `styles/site.css`).
 
 ## 2.3.0 — 2026-12-01
 

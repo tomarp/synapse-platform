@@ -4,7 +4,7 @@ import { allProtocols, showDesigner } from './designer.js';
 import { baseName, sessionFiles, toCsv, zip } from './export.js';
 import { authorCard, citeCard, referenceList, renderHome, stopPreviews } from './home.js';
 import { footer, nav } from './nav.js';
-import { applyUiTheme } from './theme.js';
+import { applyUiTheme, leaveSite } from './theme.js';
 import { APP_VERSION, AUTHOR, PROJECT_FULL } from './info.js';
 import { applyShuffleGroups, audioFor, estimateSeconds, loadJson, STEP_TYPES, validate } from './protocol.js';
 import { runSession } from './runner.js';
@@ -16,7 +16,8 @@ import { clear, deepCopy, download, h, isoLocal, makeRng, newSeed, uuid } from '
 export { APP_VERSION };
 const root = document.getElementById('app');
 
-const page = (title, ...content) => h('div', { class: 'site' }, nav(), h('main', { class: 'page' }, h('h1', {}, title), ...content), footer());
+const page = (title, ...content) => h('div', { class: 'site' }, nav(),
+  h('main', { class: 'page' }, h('p', { class: 'kicker' }, `SYNAPSE experiment platform · v${APP_VERSION}`), h('h1', {}, title), ...content), footer());
 const fmtMin = (sec) => (sec < 90 ? `${Math.round(sec)} s` : `${Math.round(sec / 60)} min`);
 
 function home() {
@@ -34,6 +35,7 @@ function runThrowaway(protocol, back, label) {
   };
   session.protocol.steps = applyShuffleGroups(protocol.steps, makeRng(session.seed));
   location.hash = '#/run';
+  leaveSite();
   runSession(root, session, {
     onExit: (s) => {
       deleteSession(s.id);
@@ -172,6 +174,7 @@ async function start(protocolId, demo = false) {
 
 function run(session) {
   location.hash = '#/run';
+  leaveSite();
   runSession(root, session, {
     onExit: (s) => {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -284,6 +287,7 @@ function about() {
       h('h3', {}, 'Media credits'),
       h('ul', {},
         h('li', {}, 'Task images and backgrounds: AI-generated with OpenAI GPT-4o (ChatGPT) and Microsoft Designer Image Creator, as declared by the C2PA content credentials of the original files.'),
+        h('li', {}, 'Typeface: Geist and Geist Mono (The Geist Project Authors), under the SIL Open Font License 1.1 (fonts/OFL.txt).'),
         h('li', {}, 'Soundscapes: noise with the spectrum and level of the recordings used in SYNAPSE (the recordings themselves cannot be redistributed). You can upload your own files in the Designer.'),
         h('li', {}, 'Logos of the University of Perugia, the Technical University of Denmark, the MuSIC doctoral network, the Marie Skłodowska-Curie Actions and the European Union belong to their owners and are shown as acknowledgement; they are not covered by the software licence.')),
       h('h3', {}, 'Licence'),

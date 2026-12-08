@@ -1,7 +1,7 @@
 // Navigation bar (all researcher pages) and site footer.
 import { APP_VERSION, AUTHOR, CITATION, doiUrl, PROJECT_FULL, REFERENCES } from './info.js';
 import { socialLinks } from './social.js';
-import { FUNDING } from './stimuli.js';
+import { FUNDING, logoTiles } from './stimuli.js';
 import { toggleTheme, uiTheme } from './theme.js';
 import { h } from './util.js';
 
@@ -27,14 +27,17 @@ export function brand() {
 
 export function nav({ overlay = false } = {}) {
   const menu = h('div', { class: 'nav-links' },
-    ...LINKS.map(([href, label, icon]) => h('a', { href, class: `nav-link ${active(href) ? 'active' : ''}` }, h('span', { class: 'nav-ic' }, icon), label)));
+    ...LINKS.map(([href, label, icon]) => h('a', { href, class: `nav-link ${active(href) ? 'active' : ''}`, 'aria-current': active(href) ? 'page' : null },
+      h('span', { class: 'nav-ic' }, icon), label)));
   const burger = h('button', { class: 'icon-btn burger', title: 'Menu', 'aria-label': 'Menu', onclick: () => menu.classList.toggle('open') }, '☰');
+  const dark = uiTheme() === 'dark';
   return h('nav', { class: `topnav ${overlay ? 'overlay' : ''}` },
     brand(),
     menu,
     h('div', { class: 'nav-actions' },
-      h('button', { class: 'icon-btn', title: 'Light / dark theme', 'aria-label': 'Switch theme', onclick: toggleTheme }, uiTheme() === 'dark' ? '☀' : '☾'),
-      h('a', { class: 'btn primary nav-cta', href: '#/start' }, '● Start session'),
+      h('button', { class: 'icon-btn', title: dark ? 'Light theme' : 'Dark theme', 'aria-label': dark ? 'Switch to the light theme' : 'Switch to the dark theme',
+        onclick: toggleTheme }, dark ? '☀' : '☾'),
+      h('a', { class: 'btn primary nav-cta', href: '#/start' }, 'Start session'),
       burger));
 }
 
@@ -42,6 +45,10 @@ export function footer() {
   const col = (title, ...links) => h('div', { class: 'f-col' }, h('h4', {}, title), h('ul', {}, ...links.map((l) => h('li', {}, l))));
   const a = (href, text, ext = false) => h('a', ext ? { href, target: '_blank', rel: 'noopener' } : { href }, text);
   return h('footer', { class: 'site-footer' },
+    h('div', { class: 'f-partners' },
+      h('p', { class: 'f-caption' }, 'Developed at the University of Perugia and the Technical University of Denmark within the MuSIC doctoral network'),
+      logoTiles(h),
+      h('p', { class: 'f-funding' }, FUNDING)),
     h('div', { class: 'f-grid' },
       h('div', { class: 'f-brand' },
         brand(),
@@ -62,7 +69,6 @@ export function footer() {
             h('div', {}, h('strong', {}, AUTHOR.name),
               h('span', { class: 'muted' }, 'University of Perugia'), h('span', { class: 'muted' }, 'Technical University of Denmark'))),
           socialLinks(AUTHOR, { size: 'sm' })))),
-    h('div', { class: 'f-funding' }, h('img', { src: 'media/logos/eu_funded_dark.png', alt: 'Funded by the European Union' }), h('p', {}, FUNDING)),
     h('div', { class: 'f-bottom' },
       h('span', {}, `© 2026 ${AUTHOR.name}. Code under the MIT licence; logos belong to their owners.`),
       h('span', { class: 'f-cite' }, `Cite: ${CITATION}`)));

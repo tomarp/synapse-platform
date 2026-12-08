@@ -189,7 +189,9 @@ app/                       application code (ES modules, no build step, no depen
   export.js                CSV/JSON/ZIP export
   storage.js               browser storage
   tasks/                   one module per step type
-styles/app.css             layout, light and dark theme
+styles/app.css             layout of all screens; light and dark theme of the session screens
+styles/site.css            website pages only (dark by default, light on request; body[data-ui="site"])
+fonts/                     Geist and Geist Mono (SIL Open Font License 1.1, fonts/OFL.txt)
 protocols/                 built-in protocols
 questionnaires/            built-in questionnaires (SYNAPSE T0, T1, T2/T3)
 media/                     images and soundscapes

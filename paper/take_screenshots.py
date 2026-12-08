@@ -124,7 +124,7 @@ def main(readme: bool) -> None:
         page.wait_for_timeout(500)
         page.evaluate("document.querySelectorAll('details.step[open]').forEach(d => d.open = false)")
         page.evaluate("""() => { const h = [...document.querySelectorAll('details.section h2')].find(e => e.textContent.startsWith('Steps'));
-            window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 120); }""")
+            window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 104); }""")
         page.wait_for_timeout(500)
         shot(page, SCREENS / "designer.png")
         if readme:

@@ -56,7 +56,6 @@ kbd { font-size: .72rem; border: 1px solid currentColor; border-radius: 5px; pad
 
 /* ---- home ------------------------------------------------------------------------------------------------- */
 .home { min-height: 100vh; }
-.glass-btn { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .3); backdrop-filter: blur(6px); }
 .band { max-width: 1100px; margin: 0 auto; padding: 64px 24px; }
 .band.alt { max-width: none; background: var(--panel-2); }
 .band.alt > * { max-width: 1052px; margin-left: auto; margin-right: auto; }
@@ -280,23 +279,9 @@ details.step.drop-target { border-color: var(--accent); box-shadow: 0 -3px 0 var
   .nav-cta { display: none; }
 }
 
-/* hero */
-.hero { position: relative; min-height: 86vh; display: flex; align-items: center; background-size: cover; background-position: center right; color: #fff; isolation: isolate; }
-.hero::before { content: ''; position: absolute; inset: 0; z-index: -1;
-  background: radial-gradient(1200px 600px at 15% 40%, rgba(5, 8, 24, .55), transparent), linear-gradient(100deg, rgba(5, 8, 24, .94) 0%, rgba(5, 8, 24, .78) 45%, rgba(5, 8, 24, .45) 100%); }
-.hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: -1; background: linear-gradient(transparent, var(--bg)); }
-.hero-inner { max-width: 1200px; margin: 0 auto; padding: 110px 28px 70px; width: 100%; display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
-.hero h1 { font-size: clamp(2.3rem, 4.6vw, 3.7rem); line-height: 1.07; letter-spacing: -.025em; margin: .25em 0 .35em; }
+/* hero text gradient, live task preview (home) */
 .grad-text { background: linear-gradient(90deg, #8fa6ff, #c4a7ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero .lead { font-size: 1.16rem; max-width: 600px; color: #d3daf0; }
-.eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 6px 14px; border-radius: 999px; font-size: .8rem; letter-spacing: .06em;
-  text-transform: uppercase; color: #cfd8ff; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); }
-.pulse { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, .7); animation: pulse 2s infinite; }
-@keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
 .hero-cta { margin: 28px 0 22px; gap: 12px; }
-.hero-link { color: #cfd8ff; font-weight: 600; text-decoration: none; margin-left: 6px; } .hero-link:hover { color: #fff; }
-.trust { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 8px 22px; color: #c3cbe6; font-size: .92rem; }
-.trust li span { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 6px; background: rgba(255, 255, 255, .1); color: #a9b8ff; font-size: .75rem; }
 .mock { background: rgba(14, 20, 36, .82); border: 1px solid rgba(255, 255, 255, .14); border-radius: 18px; overflow: hidden; backdrop-filter: blur(8px);
   box-shadow: 0 30px 80px rgba(0, 0, 0, .55); transform: perspective(1200px) rotateY(-6deg) rotateX(2deg); }
 .mock-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: rgba(255, 255, 255, .05); font-size: .78rem; color: #aab3cc; }
@@ -309,11 +294,7 @@ details.step.drop-target { border-color: var(--accent); box-shadow: 0 -3px 0 var
 .mock-buttons { display: flex; justify-content: center; gap: 8px; padding: 0 16px 18px; }
 .mock-buttons span { padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .2); font-size: .78rem; font-weight: 700; color: #dfe5f7; }
 .mock-foot { display: flex; justify-content: space-between; padding: 10px 16px; font-size: .76rem; color: #8f9abb; border-top: 1px solid rgba(255, 255, 255, .08); }
-@media (max-width: 960px) { .hero-inner { grid-template-columns: 1fr; } .mock { display: none; } .trust { grid-template-columns: 1fr; } }
 
-/* partner logos */
-.partner-strip { max-width: 1200px; margin: 0 auto; padding: 10px 28px 40px; text-align: center; }
-.partner-strip > p { color: var(--muted); font-size: .9rem; margin: 0 0 14px; }
 .logo-tiles { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 22px; margin: 12px 0; }
 .logo-tile { display: flex; align-items: center; justify-content: center; width: calc(200px * var(--logo-scale, 1)); height: calc(76px * var(--logo-scale, 1));
   border-radius: 12px; transition: transform .15s, background-color .15s; }
@@ -333,7 +314,6 @@ a.logo-tile:hover { transform: translateY(-2px); background: color-mix(in srgb, 
 .f-col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: .9rem; }
 .f-col .muted { color: #8892b3; }
 .f-funding { max-width: 1200px; margin: 34px auto 0; padding: 18px 0; display: flex; align-items: center; gap: 16px; border-top: 1px solid #1f2742; }
-.f-funding img { height: 38px; }
 .f-funding p { margin: 0; font-size: .84rem; color: #9aa4c4; }
 .f-bottom { max-width: 1200px; margin: 0 auto; padding-top: 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: .8rem; color: #7d87a8;
   border-top: 1px solid #1f2742; }
@@ -411,9 +391,6 @@ a.logo-tile:hover { transform: translateY(-2px); background: color-mix(in srgb, 
 .socials.sm .social svg { width: 17px; height: 17px; }
 .site-footer .social:hover { text-decoration: none; }
 
-/* acronym line */
-.acronym { margin: 14px 0 0; font-size: .98rem; letter-spacing: .01em; color: #aeb8d8; }
-.acronym b { color: #fff; font-weight: 800; }
 .f-full { font-size: .8rem !important; color: #8c97ba !important; font-style: italic; margin: 8px 0 0; }
 
 /* logo / brand: SYNAPSE wordmark, tagline below */
@@ -459,7 +436,6 @@ a.logo-tile:hover { transform: translateY(-2px); background: color-mix(in srgb, 
 .cite-card.kind-dataset { border-top: 3px solid var(--accent); } .cite-card.kind-protocol { border-top: 3px solid #0ea5a4; }
 .cite-card.kind-software { border-top: 3px solid var(--accent-2); } .cite-card.kind-paper { border-top: 3px solid #d97706; }
 
-.hero h1 .grad-text { white-space: nowrap; }
 
 /* three citation cards in a row; author frame in the footer */
 .cite-grid.three { grid-template-columns: repeat(3, 1fr); }

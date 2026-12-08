@@ -51,7 +51,7 @@ operation and digital twins. The complete study session is included as a ready-t
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/task.jpg" alt="A running task"><br><sub><b>Running session</b> — progress bar, timer and researcher controls</sub></td>
-    <td width="50%"><img src="docs/screenshots/citation.jpg" alt="Citation section"><br><sub><b>Open science</b> — cite the software, dataset and protocol</sub></td>
+    <td width="50%"><img src="docs/screenshots/citation.jpg" alt="Citation section"><br><sub><b>Open science</b> — cite the software, article, dataset and protocol</sub></td>
   </tr>
 </table>
 

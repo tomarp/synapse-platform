@@ -149,8 +149,11 @@ def run(engine: str, url: str) -> list[str]:
         expect(page.locator(".task-card")).to_have_count(9)
         expect(page.locator(".logo-tile img")).to_have_count(5)
         for img in page.locator("img").all():                                  # every image on the page loads
-            img.scroll_into_view_if_needed()
-            assert page.evaluate("i => i.complete && i.naturalWidth > 0", img.element_handle()), img.get_attribute("src")
+            img.scroll_into_view_if_needed()                                     # lazy images (footer logos) load once visible
+            try:
+                page.wait_for_function("i => i.complete && i.naturalWidth > 0", arg=img.element_handle(), timeout=5000)
+            except Exception:
+                raise AssertionError(img.get_attribute("src"))
         page.evaluate("p => localStorage.setItem('synapse.protocols', JSON.stringify([p]))", SHORT)
 
         # 1 -- short protocol to the end

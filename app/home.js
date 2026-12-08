@@ -1,9 +1,9 @@
-// Start page: what the platform does, the tasks (live previews, one-minute try-outs), the SYNAPSE study,
+// Start page (hero, numbers, the platform), what the platform does, the tasks (live previews, one-minute try-outs), the SYNAPSE study,
 // how it works, privacy, funders and citation.
-import { doiUrl, OUTPUTS, PROJECT_FULL } from './info.js';
+import { APP_VERSION, doiUrl, OUTPUTS, PROJECT_FULL } from './info.js';
 import { footer, nav } from './nav.js';
 import { socialLinks } from './social.js';
-import { COLOURS, logoTiles, STROOP_EMOTIONAL, VISUAL_COUNT, VISUAL_SHAPE } from './stimuli.js';
+import { COLOURS, STROOP_EMOTIONAL, VISUAL_COUNT, VISUAL_SHAPE } from './stimuli.js';
 import { clear, h } from './util.js';
 
 export const TASKS = [
@@ -59,6 +59,57 @@ function preview(kind) {
   return box;
 }
 
+
+// ---- hero emblem: the SYNAPSE mark, drawn live (ring of ticks, the four arcs of the logo, the brain, firing nodes) ----
+const ARCS = [['M10.88,87.47 A90,90 0 0 1 87.47,10.88', '#F7B23E'], ['M112.53,10.88 A90,90 0 0 1 189.12,87.47', '#9B6BFF'],
+  ['M189.12,112.53 A90,90 0 0 1 112.53,189.12', '#F2665E'], ['M87.47,189.12 A90,90 0 0 1 10.88,112.53', '#2EC4B6']];
+const BRAIN = ['M96,52 C80,44 60,50 54,66 C42,70 38,86 44,98 C36,110 42,128 56,132 C60,146 78,152 96,144 Z',
+  'M104,52 C120,44 140,50 146,66 C158,70 162,86 156,98 C164,110 158,128 144,132 C140,146 122,152 104,144 Z',
+  'M96,72 C84,70 76,76 74,86', 'M104,72 C116,70 124,76 126,86', 'M58,94 C68,92 76,98 78,108', 'M142,94 C132,92 124,98 122,108',
+  'M96,118 C86,116 78,122 76,132', 'M104,118 C114,116 122,122 124,132', 'M66,62 C70,70 68,78 62,82', 'M134,62 C130,70 132,78 138,82'];
+const NODES = [[74, 86, '#F7B23E'], [126, 86, '#9B6BFF'], [78, 108, '#2EC4B6'], [122, 108, '#F2665E'], [76, 132, '#9B6BFF'], [124, 132, '#F7B23E'],
+  [62, 82, '#F2665E'], [138, 82, '#2EC4B6']];
+
+function emblem() {
+  const ticks = Array.from({ length: 48 }, (_, i) => {
+    const a = (i * 7.5 * Math.PI) / 180;
+    const [r0, r1] = i % 12 === 0 ? [122, 134] : [125, 131];
+    const pt = (r) => `${(100 + r * Math.cos(a)).toFixed(1)} ${(100 + r * Math.sin(a)).toFixed(1)}`;
+    return `<path d="M${pt(r0)} L${pt(r1)}" stroke-opacity="${i % 12 === 0 ? 0.7 : 0.3}"/>`;
+  }).join('');
+  const box = h('div', { class: 'hero-mark', 'aria-hidden': 'true' });
+  box.innerHTML = `<svg viewBox="-40 -40 280 280" class="sx-mark">
+  <defs>
+    <linearGradient id="sx-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9db0ff"/><stop offset="1" stop-color="#c9a7ff"/></linearGradient>
+    <linearGradient id="sx-axon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7B23E"/><stop offset=".5" stop-color="#c9a7ff"/><stop offset="1" stop-color="#2EC4B6"/></linearGradient>
+    <filter id="sx-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <g class="sx-ticks" stroke="#9db0ff" stroke-width="2.4" stroke-linecap="round">${ticks}</g>
+  <circle cx="100" cy="100" r="112" fill="none" stroke="url(#sx-ring)" stroke-width="10" opacity=".35" filter="url(#sx-glow)"/>
+  <circle cx="100" cy="100" r="112" fill="none" stroke="url(#sx-ring)" stroke-width="4"/>
+  <g class="sx-arcs" fill="none" stroke-width="7.5" stroke-linecap="round" transform="translate(100,100) scale(1.04) translate(-100,-100)">
+    ${ARCS.map(([d, c]) => `<path d="${d}" stroke="${c}"/>`).join('')}</g>
+  <circle cx="100" cy="100" r="84" class="sx-disc"/>
+  <g transform="translate(100,98) scale(.9) translate(-100,-98)">
+    <g fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" class="sx-brain">${BRAIN.map((d) => `<path d="${d}"/>`).join('')}</g>
+    <path d="M100 50 L100 146" stroke="url(#sx-axon)" stroke-width="3" stroke-linecap="round" class="sx-axon"/>
+    ${NODES.map(([x, y, c], i) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${c}" class="sx-node" style="animation-delay:${(i * 0.45).toFixed(2)}s"/>`).join('')}
+  </g>
+</svg>`;
+  return box;
+}
+
+const arrow = () => {
+  const s = h('span', { class: 'ic', 'aria-hidden': 'true' });
+  s.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return s;
+};
+const extIc = () => {
+  const s = h('span', { class: 'ic ext', 'aria-hidden': 'true' });
+  s.innerHTML = '<svg viewBox="0 0 16 16"><path d="M6 3H3.5A.5.5 0 0 0 3 3.5v9a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V10M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return s;
+};
+
 // ---- page ---------------------------------------------------------------------------------------------------
 export function renderHome(root, { author, paused }) {
   stopPreviews();
@@ -76,41 +127,53 @@ export function renderHome(root, { author, paused }) {
   }));
   const page = h('div', { class: 'home' },
     nav({ overlay: true }),
-    h('header', { class: 'hero', style: { backgroundImage: 'url("media/backgrounds/mind_galaxy.jpg")' } },
-      h('div', { class: 'hero-inner' },
-        h('div', { class: 'hero-text reveal' },
-          h('p', { class: 'eyebrow' }, h('span', { class: 'pulse' }), 'Open research software · SYNAPSE project'),
-          h('p', { class: 'acronym' }, ...acronym(PROJECT_FULL)),
-          h('h1', {}, 'Design, run and share cognitive experiments, ', h('span', { class: 'grad-text' }, 'privately and locally.')),
-          h('p', { class: 'lead' }, 'Assemble a session from established task paradigms and questionnaires, run it on any laptop, and export ',
-            'analysis-ready data. No installation, no server, and no participant data leaving your computer.'),
-          h('div', { class: 'row hero-cta' },
-            h('a', { class: 'btn primary big', href: '#/demo' }, '▶ Explore the demo'),
-            h('a', { class: 'btn big glass-btn', href: '#/designer' }, '✎ Design an experiment'),
-            h('a', { class: 'hero-link', href: '#/start' }, 'or start a session →')),
-          h('ul', { class: 'trust' }, ...[['◆', '9 task paradigms'], ['⇄', 'Shareable protocol files'], ['⟲', 'Reproducible, seeded trial lists'], ['⌘', 'Open source · MIT']]
-            .map(([i, x]) => h('li', {}, h('span', {}, i), x)))),
+    h('header', { class: 'site-hero' },
+      h('div', { class: 'site-hero__glow' }),
+      h('div', { class: 'site-hero__in' },
+        emblem(),
+        h('p', { class: 'kicker hero-kicker reveal' }, ...acronym(PROJECT_FULL)),
+        h('h1', { class: 'hero-title reveal' }, 'Design, run and share cognitive experiments, ', h('span', { class: 'grad-text' }, 'privately and locally.')),
+        h('p', { class: 'hero-sub reveal' }, 'Assemble a session from established task paradigms and questionnaires, run it on any laptop, and export ',
+          'analysis-ready data. No installation, no server, and no participant data leaving your computer.'),
+        h('div', { class: 'row hero-cta reveal' },
+          h('a', { class: 'btn primary big', href: '#/demo' }, 'Explore the demo', arrow()),
+          h('a', { class: 'btn big', href: '#/designer' }, 'Design an experiment', arrow())),
+        h('nav', { class: 'quick reveal', 'aria-label': 'Quick access' },
+          h('span', { class: 'quick__label' }, 'Quick access'),
+          h('ul', {}, ...[['#/start', 'Start a session'], ['#tasks', 'Tasks'], ['#study', 'Study'], ['#/data', 'Data'], ['#/guide', 'Guide'],
+            ['https://github.com/tomarp/synapse-platform', 'Code', true], ['#cite', 'Cite']]
+            .map(([href, label, ext]) => h('li', {}, h('a', ext ? { href, target: '_blank', rel: 'noopener' } : { href }, label, ext ? extIc() : null))))))),
+    h('section', { class: 'numbers', 'aria-label': 'In numbers' },
+      h('div', { class: 'numbers__in' }, ...[[String(TASKS.length), 'task paradigms, each with a one-minute try-out'], [`≤ ${SESSION.reduce((n, x) => n + x.min, 0)} min`, 'full SYNAPSE session, ready to run'],
+        ['3', 'browser engines tested (Chromium, Firefox, WebKit)'], ['0', 'servers: data stay in the browser'], [`v${APP_VERSION}`, 'open source under the MIT licence']]
+        .map(([v, l]) => h('div', { class: 'num' }, h('span', { class: 'num__v' }, v), h('span', { class: 'num__l' }, l))))),
+    h('section', { class: 'band', id: 'platform' },
+      h('div', { class: 'split' },
+        h('div', { class: 'reveal' },
+          h('p', { class: 'kicker' }, 'The platform'),
+          h('h2', {}, 'A whole session in one browser tab'),
+          h('p', { class: 'muted' }, 'Questionnaires, rest baselines, tasks and soundscapes run as one protocol in a fixed or counterbalanced order. ',
+            'Every response and event is time-stamped and kept with the protocol and the random seed that produced the trial lists.'),
+          h('ul', { class: 'checks' }, ...['9 task paradigms, optional practice with feedback', 'Shareable protocol files', 'Reproducible, seeded trial lists', 'Open source · MIT']
+            .map((x) => h('li', {}, x)))),
         h('div', { class: 'mock reveal', 'aria-hidden': 'true' },
           h('div', { class: 'mock-bar' }, h('i'), h('i'), h('i'), h('span', {}, 'SYNAPSE · Step 6 of 15 · Colour task')),
           h('div', { class: 'mock-progress' }, ...Array.from({ length: 15 }, (_, k) => h('i', { class: k < 5 ? 'done' : k === 5 ? 'now' : '' }))),
           h('div', { class: 'mock-body' }, preview('stroop'),
             h('div', { class: 'mock-buttons' }, ...['RED', 'GREEN', 'BLUE', 'YELLOW'].map((c) => h('span', {}, c)))),
           h('div', { class: 'mock-foot' }, h('span', {}, '⏱ 4:12'), h('span', {}, 'Trial 23 / 60'), h('span', {}, '● recording locally'))))),
-    h('section', { class: 'partner-strip' },
-      h('p', {}, 'Developed at the University of Perugia and the Technical University of Denmark within the MuSIC doctoral network'),
-      logoTiles(h)),
     paused.length ? h('section', { class: 'band' }, h('div', { class: 'card warnbox' }, h('h3', {}, 'Unfinished sessions'),
       ...paused.map((s) => h('div', { class: 'row space' },
         h('span', {}, `${s.participant_id} · ${s.session_id} · ${s.protocol.name} · step ${s.current_step + 1} of ${s.protocol.steps.length}`),
         h('a', { class: 'btn small', href: `#/resume/${s.id}` }, 'Resume'))))) : null,
     h('section', { class: 'band', id: 'tasks' },
-      h('h2', { class: 'reveal' }, 'The tasks'),
-      h('p', { class: 'muted reveal' }, 'Each task can be tried on its own in about a minute. You get your accuracy and response times at the end; nothing is saved.'),
+      h('div', { class: 'section-head reveal' }, h('p', { class: 'kicker' }, 'Task paradigms'), h('h2', {}, 'The tasks'),
+        h('p', { class: 'muted' }, 'Each task can be tried on its own in about a minute. You get your accuracy and response times at the end; nothing is saved.')),
       h('div', { class: 'task-grid' }, ...TASKS.map((t) => h('article', { class: 'task-card reveal' },
         preview(t.preview),
         h('div', { class: 'task-body' }, h('span', { class: 'tag' }, t.measures), h('h3', {}, t.name), h('p', {}, t.text),
-          h('a', { class: 'btn small primary', href: `#/try/${t.key}` }, 'Try it · 1 min')))))),
-    h('section', { class: 'band alt', id: 'study' },
+          h('a', { class: 'btn small', href: `#/try/${t.key}` }, 'Try it · 1 min', arrow())))))),
+    h('section', { class: 'band', id: 'study' },
       h('div', { class: 'section-head reveal' }, h('p', { class: 'kicker' }, 'Case study'),
         h('h2', {}, 'Built for the SYNAPSE study'),
         h('p', { class: 'muted' }, 'The platform was developed to run the SYNAPSE study at the Technical University of Denmark (June 2025); its first version presented ',
@@ -134,20 +197,20 @@ export function renderHome(root, { author, paused }) {
           h('h3', {}, `One session · up to ${total} minutes`),
           h('p', { class: 'small muted' }, 'Median 40 minutes in the study. Point at or tap a block.'),
           timeline, detail,
-          h('a', { class: 'btn primary', href: '#/demo' }, '▶ Run the study session as a demo'))),
+          h('a', { class: 'btn primary', href: '#/demo' }, 'Run the study session as a demo', arrow()))),
       h('div', { class: 'domains reveal' },
         ...[['◐', 'Multi-domain IEQ', 'Lighting colour (visual) and soundscapes (acoustic) varied together, with temperature, humidity and air quality monitored: combined effects instead of one domain at a time.'],
           ['⧉', 'Building informatics', 'Occupant streams (tasks, EEG, wrist physiology, facial thermography, questionnaires) time-aligned with room sensors and published as a machine-readable BIDS dataset.'],
           ['⌂', 'Occupant-centric operation', 'A basis for data-driven comfort and performance models, adaptive building control and human-in-the-loop digital twins.']]
           .map(([i, tt, x]) => h('div', { class: 'domain' }, h('span', { class: 'domain-ic' }, i), h('h3', {}, tt), h('p', {}, x))))),
     h('section', { class: 'band', id: 'how' },
-      h('h2', { class: 'reveal' }, 'How it works'),
+      h('div', { class: 'section-head reveal' }, h('p', { class: 'kicker' }, 'Workflow'), h('h2', {}, 'How it works')),
       h('div', { class: 'steps3' },
         ...[['1', 'Design', 'Start from a template, then choose tasks, order, trial numbers, practice and feedback, questionnaires (or your own questions), conditions and soundscapes. Preview any step. Share the protocol as a file.', '#/designer', 'Open the designer'],
           ['2', 'Run', 'Enter the participant and session, go full screen, and hand over. Responses by keyboard or mouse; interrupted sessions can be resumed.', '#/start', 'Start a session'],
           ['3', 'Download', 'A quick summary per task, one ZIP per session, or all sessions combined in analysis-ready CSV tables (trials, answers, events).', '#/data', 'Go to data']]
           .map(([n, t, x, href, cta]) => h('div', { class: 'card step-card reveal' }, h('span', { class: 'step-n' }, n), h('h3', {}, t), h('p', {}, x),
-            h('a', { href, class: 'link' }, `${cta} →`)))),
+            h('a', { href, class: 'link' }, cta, arrow())))),
       h('div', { class: 'two-col small-gap' },
         h('div', { class: 'card reveal' }, h('h3', {}, '🔒 Privacy'), h('p', {}, 'Everything runs in the browser. No data leave the computer until you download them. ',
           'Use participant codes, not names.')),
@@ -211,9 +274,9 @@ export const citeCard = () => citationCard(OUTPUTS[0], 'Cite this software');
 export const referenceList = () => h('div', { class: 'cite-grid' }, ...OUTPUTS.slice(1).map((o) => citationCard(o)));
 
 function citeSection(author) {
-  return h('section', { class: 'band alt', id: 'cite' },
+  return h('section', { class: 'band', id: 'cite' },
     h('div', { class: 'section-head reveal' }, h('p', { class: 'kicker' }, 'Open science'), h('h2', {}, 'Cite SYNAPSE'),
-      h('p', { class: 'muted' }, 'The platform, the dataset and the experimental protocol are published openly. Please cite the ones you use.')),
+      h('p', { class: 'muted' }, 'The platform, the article describing it, the dataset and the experimental protocol are published openly. Please cite the ones you use.')),
     h('div', { class: 'cite-grid reveal' }, citeCard(), ...OUTPUTS.slice(1).map((o) => citationCard(o))));
 }
 
