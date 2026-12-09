@@ -15,7 +15,7 @@ export const AUTHOR = {
   orcid: '0000-0002-5168-5471',
   email: 'puneet.tomar@unipg.it',
   linkedin: 'https://www.linkedin.com/in/tomarp/',
-  telegram: 'https://t.me/tomap',
+  telegram: 'https://t.me/tomarp',
   github: 'https://github.com/tomarp',
 };
 

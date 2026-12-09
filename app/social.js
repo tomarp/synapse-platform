@@ -20,7 +20,7 @@ export function socialLinks(author, { size = 'md' } = {}) {
     link('orcid', `https://orcid.org/${author.orcid}`, `ORCID ${author.orcid}`),
     link('email', `mailto:${author.email}?subject=SYNAPSE%20experiment%20platform`, `E-mail ${author.name}`),
     link('linkedin', author.linkedin, `${author.name} on LinkedIn`),
-    link('telegram', author.telegram, `${author.name} on Telegram (@tomap)`));
+    link('telegram', author.telegram, `${author.name} on Telegram (@tomarp)`));
 }
 
 /** Contact links as rows of icon and service name (footer); no personal name is shown. */

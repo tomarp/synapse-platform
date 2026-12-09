@@ -6,12 +6,12 @@
 
 *SYNAPSE: Synergistic Neurophysiological Assessment of Perception in Sensory Environments*
 
-[![Live demo](https://img.shields.io/badge/live%20demo-synapse.ptomar.com-3b5bfd?style=for-the-badge)](https://synapse.ptomar.com)
+[![Platform](https://img.shields.io/badge/platform-synapse.ptomar.com-3b5bfd?style=for-the-badge)](https://synapse.ptomar.com/#/platform)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23768059-1682d4?style=for-the-badge)](https://doi.org/10.5281/zenodo.23768059)
 [![arXiv](https://img.shields.io/badge/arXiv-2612.03842-b31b1b?style=for-the-badge)](https://arxiv.org/abs/2612.03842)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](LICENSE)
 
-[**Open the platform**](https://synapse.ptomar.com) · [**Try the demo**](https://synapse.ptomar.com/#/demo) · [**Design an experiment**](https://synapse.ptomar.com/#/designer) · [Documentation](docs/documentation.md) · [Cite](#cite)
+[**Open the platform**](https://synapse.ptomar.com/#/platform) · [**Try the demo**](https://synapse.ptomar.com/#/demo) · [**Design an experiment**](https://synapse.ptomar.com/#/designer) · [Project page](https://synapse.ptomar.com) · [Documentation](docs/documentation.md) · [Cite](#cite)
 
 <br>
 
@@ -30,6 +30,8 @@ quality** study: lighting colour and urban soundscapes were varied together whil
 monitored, and occupants' cognition, physiology and perceived comfort were recorded. Its time-aligned occupant and
 building data serve **building informatics**: data-driven comfort and performance models, occupant-centric building
 operation and digital twins. The complete study session is included as a ready-to-run protocol.
+
+The website [synapse.ptomar.com](https://synapse.ptomar.com) has two parts: the **Project** page presents the SYNAPSE study, its dataset, protocol and publications, and the **Platform** runs sessions, demos and the experiment designer. The study's code and analysis plans are in [tomarp/synapse-project](https://github.com/tomarp/synapse-project).
 
 ## ✨ Highlights
 
@@ -119,7 +121,7 @@ GitHub's **Cite this repository** button (right sidebar) reads the same informat
 **Puneet Tomar**: Environmental Applied Physics Lab at CIRIAF, University of Perugia, and Department of Environmental
 and Resource Engineering, Technical University of Denmark.
 
-[ORCID](https://orcid.org/0000-0002-5168-5471) · [E-mail](mailto:puneet.tomar@unipg.it) · [LinkedIn](https://www.linkedin.com/in/tomarp/) · [Telegram](https://t.me/tomap)
+[ORCID](https://orcid.org/0000-0002-5168-5471) · [E-mail](mailto:puneet.tomar@unipg.it) · [LinkedIn](https://www.linkedin.com/in/tomarp/) · [Telegram](https://t.me/tomarp)
 
 Questions, ideas and bug reports are welcome as [GitHub issues](https://github.com/tomarp/synapse-platform/issues).
 

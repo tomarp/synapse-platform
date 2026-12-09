@@ -112,8 +112,11 @@ def respond_until_complete(page, use_keys: list[str] | None = None, seen: dict |
             page.click("text=/Start Level/")
             continue
         if page.locator(".count-input").count():
-            page.fill(".count-input", "5")
-            page.keyboard.press("Enter")
+            try:                                                             # the box is replaced between images: retry
+                page.fill(".count-input", "5", timeout=3000)
+                page.keyboard.press("Enter")
+            except Exception:
+                pass
         else:
             btn = page.locator("button.response:not([disabled])").first
             try:
