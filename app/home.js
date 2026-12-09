@@ -83,18 +83,19 @@ function emblem() {
   <defs>
     <linearGradient id="sx-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9db0ff"/><stop offset="1" stop-color="#c9a7ff"/></linearGradient>
     <linearGradient id="sx-axon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7B23E"/><stop offset=".5" stop-color="#c9a7ff"/><stop offset="1" stop-color="#2EC4B6"/></linearGradient>
+    <radialGradient id="sx-tile" cx="0.5" cy="0.33" r="0.85"><stop offset="0" stop-color="#25386A"/><stop offset="1" stop-color="#0D152C"/></radialGradient>
     <filter id="sx-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
   </defs>
   <g class="sx-ticks" stroke="#9db0ff" stroke-width="2.4" stroke-linecap="round">${ticks}</g>
   <circle cx="100" cy="100" r="112" fill="none" stroke="url(#sx-ring)" stroke-width="10" opacity=".35" filter="url(#sx-glow)"/>
   <circle cx="100" cy="100" r="112" fill="none" stroke="url(#sx-ring)" stroke-width="4"/>
-  <g class="sx-arcs" fill="none" stroke-width="7.5" stroke-linecap="round" transform="translate(100,100) scale(1.04) translate(-100,-100)">
+  <g class="sx-arcs" fill="none" stroke-width="7.5" stroke-linecap="round">
     ${ARCS.map(([d, c]) => `<path d="${d}" stroke="${c}"/>`).join('')}</g>
-  <circle cx="100" cy="100" r="84" class="sx-disc"/>
-  <g transform="translate(100,100) scale(.9) translate(-100,-98.03)">
-    <g fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" class="sx-brain">${BRAIN.map((d) => `<path d="${d}"/>`).join('')}</g>
-    <path d="M100 50 L100 146" stroke="url(#sx-axon)" stroke-width="3" stroke-linecap="round" class="sx-axon"/>
-    ${NODES.map(([x, y, c], i) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${c}" class="sx-node" style="animation-delay:${(i * 0.45).toFixed(2)}s"/>`).join('')}
+  <circle cx="100" cy="100" r="84" class="sx-disc" fill="url(#sx-tile)"/>
+  <g transform="translate(100,100) scale(1.1) translate(-100,-98.03)">
+    <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="sx-brain">${BRAIN.map((d) => `<path d="${d}"/>`).join('')}</g>
+    <path d="M100 54 L100 142" stroke="url(#sx-axon)" stroke-width="2.4" stroke-linecap="round" class="sx-axon"/>
+    ${NODES.map(([x, y, c], i) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${c}" class="sx-node" style="animation-delay:${(i * 0.45).toFixed(2)}s"/>`).join('')}
   </g>
 </svg>`;
   return box;

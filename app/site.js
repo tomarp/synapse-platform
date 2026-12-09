@@ -38,13 +38,10 @@ export function scrollToId(id, instant = false) {
   window.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
 }
 
-// Stacked sections. The first card fills the screen; every later card stops at the same place below the floating
-// header and slides over the one before. Covered cards turn into plain slabs that sit a little higher and narrower
-// behind the current one, so at most two earlier cards show as a pile above it.
-const DECK_TOP = 96;          // where every card after the first stops
-const PEEK = 11;              // how far each covered card shows above the one in front
-const SHRINK = 0.045;         // how much narrower each covered card is
-const SHOWN = 2;              // covered cards still visible behind the current one
+// Stacked sections. Every card fills the screen and stops at the top, under the floating header; the next card slides
+// over it while the covered card recedes (a little narrower and darker), with eased motion.
+const RECEDE = 0.05;          // how much narrower the covered card becomes
+const ease = (t) => t * t * (3 - 2 * t);   // smoothstep
 
 /**
  * Stacked sections: each direct child of `container` with class "sheet" becomes a card that sticks at its place and
@@ -62,7 +59,7 @@ export function stackSections(container) {
     sheet.append(inner);
     const spacer = h('div', { class: 'sheet-spacer', 'aria-hidden': 'true' });
     sheet.after(spacer);
-    cards.push({ sheet, inner, spacer, top: cards.length === 0 ? 0 : DECK_TOP, start: 0, extra: 0 });
+    cards.push({ sheet, inner, spacer, top: 0, start: 0, extra: 0 });
     sheet.classList.add('sheet--card');
   }
   let frame = 0;
@@ -98,14 +95,12 @@ export function stackSections(container) {
     });
     cards.forEach((c, i) => {
       const inside = Math.min(c.extra, Math.max(0, scrollY - c.start));
-      c.inner.style.transform = inside ? `translateY(${-inside}px)` : '';
-      let depth = 0;
-      for (let j = i + 1; j < cards.length; j++) depth += arrive[j];
-      const d = Math.min(depth, SHOWN);
-      const fade = Math.min(1, Math.max(0, depth - SHOWN));        // cards deeper than SHOWN disappear
-      c.sheet.style.transform = depth ? `translateY(${(-d * PEEK).toFixed(1)}px) scale(${(1 - d * SHRINK).toFixed(4)})` : '';
-      c.sheet.style.opacity = fade ? (1 - fade).toFixed(3) : '';
-      const dim = Math.min(depth, 1).toFixed(3);
+      c.inner.style.transform = inside ? `translate3d(0, ${-inside}px, 0)` : '';
+      const next = i + 1 < cards.length ? ease(arrive[i + 1]) : 0;   // the card sliding over this one
+      const hidden = i + 2 < cards.length && arrive[i + 2] >= 1;      // covered for good by two cards
+      c.sheet.style.transform = next ? `translate3d(0, 0, 0) scale(${(1 - next * RECEDE).toFixed(4)})` : '';
+      c.sheet.style.visibility = hidden ? 'hidden' : '';
+      const dim = next.toFixed(3);
       if (c.sheet.style.getPropertyValue('--dim') !== dim) c.sheet.style.setProperty('--dim', dim);
     });
   }

@@ -15,20 +15,21 @@ export const sitePart = () => {
   return v === '' || v === 'project' || v === 'cite' ? 'project' : 'platform';
 };
 
-/** Full logo (footer): the mark, the word SYNAPSE and the project name in two lines set to the width of the word. */
+// Logo files are derived from the master logo of the project (tools/derive_logos.py), so the identity is the same
+// on the website, in the READMEs and in the repositories.
+
+/** Full logo (footer): the mark on its tile, SYNAPSE and the project name, as in the master logo. */
 export function lockup() {
-  return h('a', { class: 'lockup', href: '#/', 'aria-label': `SYNAPSE: ${PROJECT_FULL}` },
-    h('img', { class: 'lockup__mark', src: 'media/logos/synapse_icon.svg', alt: '', width: 56, height: 56 }),
-    h('span', { class: 'lockup__text' },
-      h('span', { class: 'lockup__word' }, 'SYN', h('b', {}, 'APSE')),
-      h('span', { class: 'lockup__tag' }, h('span', {}, 'Synergistic Neurophysiological Assessment'), h('span', {}, 'of Perception in Sensory Environments'))));
+  return h('a', { class: 'lockup', href: '#/', 'aria-label': `SYNAPSE: ${PROJECT_FULL}, project page` },
+    h('img', { class: 'lockup__img', src: 'media/logos/synapse_logo_dark.svg', alt: `SYNAPSE: ${PROJECT_FULL}`, width: 300, height: 68 }));
 }
 
-/** Logo: the SYNAPSE mark and the word SYNAPSE. */
+/** Header logo: the mark on its tile and the SYNAPSE wordmark. */
 export function brand() {
   return h('a', { class: 'brand nav__brand', href: '#/', 'aria-label': 'SYNAPSE, project page' },
-    h('img', { class: 'brand-mark', src: 'media/logos/synapse_icon.svg', alt: '', width: 38, height: 38 }),
-    h('span', { class: 'nav__word' }, 'SYN', h('b', {}, 'APSE')));
+    h('img', { class: 'brand-mark', src: 'media/logos/synapse_icon.svg', alt: '', width: 40, height: 40 }),
+    h('img', { class: 'nav__wordmark', src: 'media/logos/synapse_wordmark.svg', alt: '', height: 19 }),
+    h('span', { class: 'sr-only' }, 'SYNAPSE'));
 }
 
 // Line icons of the two halves of the site (stroke follows the text colour).
