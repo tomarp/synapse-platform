@@ -31,10 +31,22 @@ export function brand() {
     h('span', { class: 'nav__word' }, 'SYN', h('b', {}, 'APSE')));
 }
 
+// Line icons of the two halves of the site (stroke follows the text colour).
+const TAB_ICON = {
+  // laboratory flask: the research project
+  project: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3"/><path d="M7.2 15h9.6"/></svg>',
+  // screen with a play button: the running platform
+  platform: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.2"/><path d="M8 21h8M12 17v4"/><path d="m10.2 8.3 4.3 2.2-4.3 2.2z"/></svg>',
+};
+
 /** Floating header: the SYNAPSE name and the Project | Platform switch, nothing else. */
 export function nav() {
   const part = sitePart();
-  const tab = (id, href, label) => h('a', { class: `page-toggle__item${part === id ? ' is-active' : ''}`, href, 'aria-current': part === id ? 'page' : null }, label);
+  const tab = (id, href, label) => {
+    const ic = h('span', { class: 'page-toggle__ic' });
+    ic.innerHTML = TAB_ICON[id];
+    return h('a', { class: `page-toggle__item${part === id ? ' is-active' : ''}`, href, 'aria-current': part === id ? 'page' : null }, ic, h('span', {}, label));
+  };
   return h('header', { class: 'topnav nav' },
     brand(),
     h('nav', { class: 'page-toggle', 'aria-label': 'Site pages' }, tab('project', '#/', 'Project'), tab('platform', '#/platform', 'Platform')));
