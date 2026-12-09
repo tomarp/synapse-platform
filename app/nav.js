@@ -21,13 +21,28 @@ export function brand() {
     h('span', { class: 'nav__word' }, 'SYN', h('b', {}, 'APSE')));
 }
 
-/** Floating header: the SYNAPSE name and the Project | Platform switch, nothing else. */
+const TAB_ICON = {
+  // flask: the research project
+  project: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.8h4M6.6 1.8v4.1L2.9 12.4a1.2 1.2 0 0 0 1 1.8h8.2a1.2 1.2 0 0 0 1-1.8L9.4 5.9V1.8M4.6 9.6h6.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  // play button in a window: the running platform
+  platform: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="2.6" width="12.4" height="10.8" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.6 5.9v4.2L10 8z" fill="currentColor"/></svg>',
+};
+let lastPart = null;
+
+/** Floating header: the SYNAPSE name and the Project | Platform switch; the highlight slides when the page changes. */
 export function nav() {
   const part = sitePart();
-  const tab = (id, href, label) => h('a', { class: `page-toggle__item${part === id ? ' is-active' : ''}`, href, 'aria-current': part === id ? 'page' : null }, label);
-  return h('header', { class: 'topnav nav' },
-    brand(),
-    h('nav', { class: 'page-toggle', 'aria-label': 'Site pages' }, tab('project', '#/', 'Project'), tab('platform', '#/platform', 'Platform')));
+  const tab = (id, href, label) => {
+    const ic = h('span', { class: 'page-toggle__ic' });
+    ic.innerHTML = TAB_ICON[id];
+    return h('a', { class: `page-toggle__item${part === id ? ' is-active' : ''}`, href, 'aria-current': part === id ? 'page' : null },
+      ic, h('span', {}, label), id === 'platform' ? h('span', { class: 'page-toggle__live', 'aria-hidden': 'true' }) : null);
+  };
+  const toggle = h('nav', { class: 'page-toggle', 'aria-label': 'Site pages', 'data-active': lastPart || part },
+    h('span', { class: 'page-toggle__glider', 'aria-hidden': 'true' }), tab('project', '#/', 'Project'), tab('platform', '#/platform', 'Platform'));
+  if (lastPart && lastPart !== part) requestAnimationFrame(() => requestAnimationFrame(() => { toggle.dataset.active = part; }));
+  lastPart = part;
+  return h('header', { class: 'topnav nav' }, brand(), toggle);
 }
 
 /**
@@ -69,11 +84,9 @@ export function footer({ compact = false } = {}) {
       h('div', { class: 'f-grid' },
         h('div', { class: 'f-brand' },
           h('div', { class: 'f-logo' }, h('img', { src: 'media/logos/synapse_icon.svg', alt: '', width: 48, height: 48 }),
-            h('span', {}, h('span', { class: 'nav__word' }, 'SYN', h('b', {}, 'APSE')), h('small', { class: 'mono' }, PROJECT_FULL))),
-          h('p', {}, 'Environmental Applied Physics Lab at CIRIAF, Department of Engineering, University of Perugia, Italy · ',
-            'Department of Environmental and Resource Engineering, Technical University of Denmark')),
+            h('span', {}, h('span', { class: 'nav__word' }, 'SYN', h('b', {}, 'APSE')), h('small', { class: 'mono' }, PROJECT_FULL)))),
         col('Project', projectLink('top', 'Overview'), ext(doi('Protocol'), 'Protocol'), ext(doi('Dataset'), 'Dataset'),
-          projectLink('publications', 'Publications'), ext('https://github.com/tomarp/synapse-study', 'Code and materials'), projectLink('team', 'Team')),
+          projectLink('publications', 'Publications'), ext('https://github.com/tomarp/synapse-project', 'Code and materials'), projectLink('team', 'Team')),
         col('Platform', h('a', { href: '#/platform' }, 'Start a session'), h('a', { href: '#/demo' }, 'Try the demo'), h('a', { href: '#/designer' }, 'Experiment designer'),
           ext(REPO, 'Source code'), ext(doi('Software'), 'Zenodo archive'), ext(`${REPO}/blob/main/docs/documentation.md`, 'Documentation'),
           h('a', { href: '#/about' }, 'Privacy and credits')),

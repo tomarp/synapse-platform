@@ -181,7 +181,7 @@ export const outputCards = () => h('div', { class: 'grid grid--2' },
   ...OUTPUT_ORDER.map((k) => OUTPUTS.find((o) => o.kind === k)).filter(Boolean).map(outputCard));
 
 const DOI = (kind) => doiUrl(OUTPUTS.find((o) => o.kind === kind).doi);
-const STUDY_REPO = 'https://github.com/tomarp/synapse-study';
+const STUDY_REPO = 'https://github.com/tomarp/synapse-project';
 const PLATFORM_REPO = 'https://github.com/tomarp/synapse-platform';
 
 /** Recorded data streams (from the dataset description, v1.0.0). */
@@ -224,9 +224,13 @@ export function renderHome(root) {
         h('div', { class: 'hero__in wrap' },
           emblem(),
           h('p', { class: 'kicker hero-kicker' }, ...acronym(PROJECT_FULL)),
-          h('h1', { class: 'h1 hero__title' }, 'Cognitive, physiological and subjective responses to ', h('span', { class: 'grad' }, 'indoor light and sound')),
-          h('p', { class: 'hero__sub' }, 'Ten adults worked on cognitive tasks in a simulated office under warm and cool LED lighting, with cafeteria babble ',
-            'and road traffic over headphones. EEG, wrist physiology, facial thermography, room conditions and questionnaires were recorded on one session timeline.'),
+          h('p', { class: 'hero-badges' }, ...['Within-subject laboratory study', 'Technical University of Denmark · June 2025', 'Open BIDS dataset']
+            .map((x) => h('span', { class: 'hero-badge mono' }, x))),
+          h('h1', { class: 'h1 hero__title' }, 'Neurophysiological, cognitive and perceptual responses to ',
+            h('span', { class: 'grad' }, 'combined lighting and soundscape exposure')),
+          h('p', { class: 'hero__sub' }, 'A within-subject experiment (10 adults, 20 sessions) crossing correlated colour temperature (2014 K and 6250 K) ',
+            'with urban soundscapes (cafeteria babble and road traffic) in a simulated office. Cognitive performance, EEG, photoplethysmography, skin and ',
+            'facial temperature, indoor-environment parameters and subjective ratings were recorded on a common session timeline.'),
           h('div', { class: 'cta-row' },
             h('button', { type: 'button', class: 'btn btn--solid', onclick: () => scrollToId('study') }, 'Explore the study', arrow()),
             h('a', { class: 'btn btn--line', href: '#/platform' }, 'Open the platform', arrow())),
@@ -253,7 +257,7 @@ export function renderHome(root) {
       h('ul', { class: 'studies reveal' },
         h('li', {}, h('span', { class: 'pub-status mono' }, 'Preprint'),
           h('div', {}, ext(DOI('Paper'), paper.title, { class: 'studies__title' }), h('span', { class: 'muted' }, 'arXiv:2612.03842 · the experiment platform')))),
-      h('p', { class: 'fine reveal' }, 'Study code and materials: ', ext(STUDY_REPO, 'tomarp/synapse-study'), '.'))),
+      h('p', { class: 'fine reveal' }, 'Study code and materials: ', ext(STUDY_REPO, 'tomarp/synapse-project'), '.'))),
 
     h('section', { class: 'section sheet', id: 'study' }, h('div', { class: 'wrap' },
       sectionHead('The question', 'Occupants meet light and sound together. Most experiments change one at a time.',
