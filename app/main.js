@@ -100,8 +100,8 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
   const chosen = protocols.find((p) => p.id === (demo ? 'synapse_full_session' : protocolId)) || protocols.find((p) => p.id === getPref('last_protocol')) || protocols[0];
   const sel = h('select', { id: 'protocol' }, ...protocols.map((p) => h('option', { value: p.id }, p.name)));
   sel.value = chosen.id;
-  const pid = h('input', { id: 'participant', autocomplete: 'off', value: demo ? 'DEMO' : '', placeholder: 'e.g. P01' });
-  const sid = h('input', { id: 'session', autocomplete: 'off', value: demo ? 'A' : '', placeholder: 'e.g. A or 1' });
+  const pid = h('input', { id: 'participant', autocomplete: 'off', placeholder: 'e.g. P01', required: true });
+  const sid = h('input', { id: 'session', autocomplete: 'off', placeholder: 'e.g. A or 1', required: true });
   const hint = h('div', { class: 'row small' });
   const fieldsBox = h('div', { class: 'grid2' });
   const fs = h('input', { type: 'checkbox', checked: true });
@@ -163,11 +163,22 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
   sel.addEventListener('change', draw);
   fieldsBox.addEventListener('change', drawExtras);
   draw();
-  const go = h('button', { type: 'button', class: 'btn primary big btn--live' }, h('span', { class: 'live-dot', 'aria-hidden': 'true' }), demo ? 'Start the demo' : 'Start session');
-  const msg = h('p', { class: 'warn' });
-  go.addEventListener('click', async () => {
-    if (!pid.value.trim() || !sid.value.trim()) { msg.textContent = 'Please enter a participant ID and a session ID.'; return; }
-    const dup = listSessions().find((x) => !x.demo && x.participant_id === pid.value.trim() && x.session_id === sid.value.trim() && x.protocol.id === sel.value);
+  const msg = h('p', { class: 'warn', role: 'alert' });
+  // A session (real or demo) starts only with a participant ID and a session ID: they name the data files and every row.
+  const missing = () => [pid, sid].filter((x) => !x.value.trim());
+  [pid, sid].forEach((x) => x.addEventListener('input', () => {
+    x.classList.toggle('is-invalid', false); x.removeAttribute('aria-invalid');
+    if (!missing().length) msg.textContent = '';
+  }));
+  const begin = async (asDemo) => {
+    const empty = missing();
+    if (empty.length) {
+      empty.forEach((x) => { x.classList.add('is-invalid'); x.setAttribute('aria-invalid', 'true'); });
+      msg.textContent = `Enter ${empty.length === 2 ? 'a participant ID and a session ID' : empty[0] === pid ? 'a participant ID' : 'a session ID'} first: they are saved with every row of the data${asDemo ? ', also for a demo' : ''}.`;
+      empty[0].focus();
+      return;
+    }
+    const dup = !asDemo && listSessions().find((x) => !x.demo && x.participant_id === pid.value.trim() && x.session_id === sid.value.trim() && x.protocol.id === sel.value);
     if (dup && !confirm(`Participant ${pid.value} already has a session "${sid.value}" with this protocol. Start another one anyway?`)) return;
     const p = deepCopy(current());
     delete p.built_in;
@@ -175,7 +186,7 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
     const seed = newSeed();
     const ordered = applyShuffleGroups(p.steps, makeRng(seed));
     const session = {
-      format: 'synapse-session/1', app_version: APP_VERSION, id: uuid(), demo,
+      format: 'synapse-session/1', app_version: APP_VERSION, id: uuid(), demo: asDemo,
       participant_id: pid.value.trim(), session_id: sid.value.trim(),
       fields: Object.fromEntries(Object.entries(fieldInputs).map(([k, x]) => [k, x.value])),
       protocol: { ...p, steps: ordered }, step_order: ordered.map((x) => x.id),
@@ -187,7 +198,12 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
     saveSession(session);
     if (fs.checked) await document.documentElement.requestFullscreen?.().catch(() => {});
     run(session);
-  });
+  };
+  const go = h('button', { type: 'button', class: 'btn primary big btn--live', onclick: () => begin(demo) },
+    h('span', { class: 'live-dot', 'aria-hidden': 'true' }), demo ? 'Start the demo' : 'Start session');
+  const second = demo
+    ? h('a', { class: 'btn big', href: '#/platform' }, 'Real session instead')
+    : h('button', { type: 'button', class: 'btn big', title: 'Runs this protocol now as a demo: every step can be skipped; the data are marked as demo', onclick: () => begin(true) }, 'Quick demo');
 
   const paused = listSessions().filter((x) => !x.try_out && (x.status === 'paused' || x.status === 'running'));
   const key = (k) => h('kbd', {}, k);
@@ -203,7 +219,7 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
         h('li', {}, 'Check the headphones and the volume with the sound check.'), h('li', {}, 'After the session, download the data from Recordings.'))),
     h('label', { class: 'check' }, fs, ' Full screen (recommended)'),
     msg,
-    h('div', { class: 'actions setup-actions' }, go, demo ? h('a', { class: 'btn big', href: '#/platform' }, 'Real session instead') : h('a', { class: 'btn big', href: '#/demo' }, 'Quick demo')));
+    h('div', { class: 'actions setup-actions' }, go, second));
 
   const consoleSheet = h('section', { class: 'sheet sheet--first console', id: 'console', 'data-stack': 'flow' },
     h('div', { class: 'welcome__glow', 'aria-hidden': 'true' }),
@@ -212,7 +228,7 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
         h('p', { class: 'kicker' }, `SYNAPSE experiment platform · v${APP_VERSION}`),
         h('h1', { class: 'h1 welcome__title' }, demo ? 'Demo session' : 'New session'),
         h('p', { class: 'welcome__sub' }, demo
-          ? 'The full SYNAPSE session (about 40 minutes) as participants saw it. Skip steps from the bar at the top; the data are kept and marked as demo.'
+          ? 'The full SYNAPSE session (about 40 minutes) as participants saw it. Enter a participant and a session ID, then start; skip steps from the bar at the top. The data are kept and marked as demo.'
           : 'Choose the experiment, register the participant and the conditions, check the sound, and start. Every response and event is time-stamped.'),
         paused.length ? h('div', { class: 'resume', role: 'status' },
           h('span', {}, paused.length === 1 ? '1 unfinished session in this browser' : `${paused.length} unfinished sessions in this browser`),

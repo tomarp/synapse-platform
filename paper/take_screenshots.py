@@ -142,6 +142,8 @@ def main(readme: bool) -> None:
         # running task: word Stroop in the demo of the SYNAPSE session
         page.goto(url + "#/demo")
         expect(page.locator("#console h1")).to_have_text("Demo session")
+        page.fill("#participant", "DEMO")
+        page.fill("#session", "A")
         page.uncheck("text=Full screen")
         page.click("button.btn.primary.big")
         page.click(".run-bar .ctl:has-text('Steps')")

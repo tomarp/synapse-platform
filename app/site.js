@@ -38,22 +38,22 @@ export function scrollToId(id, instant = false) {
   window.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
 }
 
-// Deck of stacked sections. Each stacked sheet is a card that stops a little lower than the one before it, so the top
-// edges of the cards already read stay visible above it, narrower and darker the further back they are.
-const DECK_TOP = 88;          // where the second card stops (below the floating header); the first stops at 0
-const DECK_STEP = 14;         // each further card stops this much lower
-const DECK_MAX = 6;           // deeper cards share the last position
+// Stacked sections. The first card fills the screen; every later card stops at the same place below the floating
+// header and slides over the one before. Covered cards turn into plain slabs that sit a little higher and narrower
+// behind the current one, so at most two earlier cards show as a pile above it.
+const DECK_TOP = 96;          // where every card after the first stops
+const PEEK = 11;              // how far each covered card shows above the one in front
+const SHRINK = 0.045;         // how much narrower each covered card is
+const SHOWN = 2;              // covered cards still visible behind the current one
 
 /**
- * Stacked sections: each direct child of `container` with class "sheet" becomes a card that sticks at its place in the
- * deck and fills the rest of the screen. Content longer than the card scrolls inside it (a spacer after the card gives
- * the page the scroll distance), then the next card slides over it and the covered cards recede (CSS reads --depth
- * and --dim). Sheets with data-stack="flow" are not cards and scroll normally (a form must never be covered while it
- * is filled in).
+ * Stacked sections: each direct child of `container` with class "sheet" becomes a card that sticks at its place and
+ * fills the rest of the screen. Content longer than the card scrolls inside it (a spacer after the card gives the page
+ * the scroll distance); then the next card slides over it and the covered cards recede into the pile (CSS reads --dim).
+ * Sheets with data-stack="flow" are not cards and scroll normally (a form must never be covered while it is filled in).
  */
 export function stackSections(container) {
   const cards = [];
-  let k = 0;
   for (const sheet of [...container.children]) {
     if (!sheet.classList.contains('sheet')) continue;
     if (sheet.dataset.stack === 'flow') { sheet.classList.add('sheet--flow'); continue; }
@@ -62,10 +62,8 @@ export function stackSections(container) {
     sheet.append(inner);
     const spacer = h('div', { class: 'sheet-spacer', 'aria-hidden': 'true' });
     sheet.after(spacer);
-    const depth = Math.min(k, DECK_MAX);
-    cards.push({ sheet, inner, spacer, top: depth === 0 ? 0 : DECK_TOP + (depth - 1) * DECK_STEP, start: 0, extra: 0 });
+    cards.push({ sheet, inner, spacer, top: cards.length === 0 ? 0 : DECK_TOP, start: 0, extra: 0 });
     sheet.classList.add('sheet--card');
-    k += 1;
   }
   let frame = 0;
   function layout() {
@@ -91,9 +89,9 @@ export function stackSections(container) {
   function paint() {
     frame = 0;
     if (!container.isConnected) { removeEventListener('scroll', schedule); removeEventListener('resize', layout); observer.disconnect(); return; }
-    // arrival of each card: 0 while it is below the screen's lower part, 1 once it sits at its place in the deck
+    // arrival of each card: 0 while it is in the lower part of the screen, 1 once it sits at its place
     const arrive = cards.map((c) => {
-      const y = c.start + c.top - scrollY;                         // where the card's top would be without sticking
+      const y = c.start + c.top - scrollY;
       const from = innerHeight * 0.75;
       return Math.min(1, Math.max(0, (from - y) / Math.max(1, from - c.top)));
     });
@@ -102,11 +100,12 @@ export function stackSections(container) {
       c.inner.style.transform = inside ? `translateY(${-inside}px)` : '';
       let depth = 0;
       for (let j = i + 1; j < cards.length; j++) depth += arrive[j];
-      const d = Math.min(depth, 4).toFixed(3);
-      if (c.sheet.style.getPropertyValue('--depth') !== d) {
-        c.sheet.style.setProperty('--depth', d);
-        c.sheet.style.setProperty('--dim', Math.min(depth, 1).toFixed(3));
-      }
+      const d = Math.min(depth, SHOWN);
+      const fade = Math.min(1, Math.max(0, depth - SHOWN));        // cards deeper than SHOWN disappear
+      c.sheet.style.transform = depth ? `translateY(${(-d * PEEK).toFixed(1)}px) scale(${(1 - d * SHRINK).toFixed(4)})` : '';
+      c.sheet.style.opacity = fade ? (1 - fade).toFixed(3) : '';
+      const dim = Math.min(depth, 1).toFixed(3);
+      if (c.sheet.style.getPropertyValue('--dim') !== dim) c.sheet.style.setProperty('--dim', dim);
     });
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(paint); }

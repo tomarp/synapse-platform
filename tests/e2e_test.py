@@ -213,10 +213,29 @@ def run(engine: str, url: str) -> list[str]:
         assert session["status"] == "completed" and session["protocol"]["id"] == "e2e_short" and isinstance(session["seed"], int)
         print("1 short protocol: OK", counts)
 
+        # 2a -- Quick demo starts at once, but only with participant and session IDs
+        page.goto(url + "#/platform")
+        expect(page.locator("#console h1")).to_have_text("New session")
+        page.uncheck("text=Full screen")
+        page.click("button:has-text('Quick demo')")
+        expect(page.locator("#session")).to_have_attribute("aria-invalid", "true")
+        page.fill("#participant", "QD1")
+        page.fill("#session", "A")
+        page.click("button:has-text('Quick demo')")
+        expect(page.locator(".run-bar .badge")).to_have_text("DEMO")
+        page.click(".run-bar .ctl:has-text('Exit demo')")
+        expect(page.locator("#console h1")).to_have_text("New session")
+        print("2a quick demo: OK")
+
         # 2 -- demo: full SYNAPSE session, skip every step
         page.goto(url + "#/demo")
         expect(page.locator("#console h1")).to_have_text("Demo session")
         page.uncheck("text=Full screen")
+        page.click("button.btn.primary.big")                                     # no IDs yet: nothing starts
+        expect(page.locator("#participant")).to_have_attribute("aria-invalid", "true")
+        assert not page.locator(".run-counter").count()
+        page.fill("#participant", "DEMO")
+        page.fill("#session", "A")
         page.click("button.btn.primary.big")
         expect(page.locator(".run-counter")).to_have_text("Step 1 / 15")
         page.click(".run-bar .ctl:has-text('Steps')")                          # jump to step 10 from the step menu
