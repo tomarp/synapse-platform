@@ -163,18 +163,22 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
   sel.addEventListener('change', draw);
   fieldsBox.addEventListener('change', drawExtras);
   draw();
-  const msg = h('p', { class: 'warn', role: 'alert' });
-  // A session (real or demo) starts only with a participant ID and a session ID: they name the data files and every row.
+  // A session (real or demo) starts only with a participant ID and a session ID: they name the data files and every
+  // row. An empty field is marked and its message appears right under it.
+  const fieldError = (input, text) => h('span', { class: 'field-error', id: `${input.id}-error`, role: 'alert', hidden: true }, text);
+  const errors = new Map([[pid, fieldError(pid, 'Enter a participant ID (e.g. P01).')], [sid, fieldError(sid, 'Enter a session ID (e.g. A or 1).')]]);
   const missing = () => [pid, sid].filter((x) => !x.value.trim());
-  [pid, sid].forEach((x) => x.addEventListener('input', () => {
-    x.classList.toggle('is-invalid', false); x.removeAttribute('aria-invalid');
-    if (!missing().length) msg.textContent = '';
-  }));
+  [pid, sid].forEach((x) => {
+    x.setAttribute('aria-describedby', `${x.id}-error`);
+    x.addEventListener('input', () => {
+      if (!x.value.trim()) return;
+      x.classList.remove('is-invalid'); x.removeAttribute('aria-invalid'); errors.get(x).hidden = true;
+    });
+  });
   const begin = async (asDemo) => {
     const empty = missing();
     if (empty.length) {
-      empty.forEach((x) => { x.classList.add('is-invalid'); x.setAttribute('aria-invalid', 'true'); });
-      msg.textContent = `Enter ${empty.length === 2 ? 'a participant ID and a session ID' : empty[0] === pid ? 'a participant ID' : 'a session ID'} first: they are saved with every row of the data${asDemo ? ', also for a demo' : ''}.`;
+      empty.forEach((x) => { x.classList.add('is-invalid'); x.setAttribute('aria-invalid', 'true'); errors.get(x).hidden = false; });
       empty[0].focus();
       return;
     }
@@ -210,7 +214,7 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
   const form = h('section', { class: 'panel panel--primary setup-panel' },
     h('h2', {}, demo ? 'Demo setup' : 'Session setup'),
     h('label', { class: 'field' }, h('span', {}, 'Experiment (protocol)'), sel),
-    h('div', { class: 'grid2' }, h('label', { class: 'field' }, h('span', {}, 'Participant ID'), pid), h('label', { class: 'field' }, h('span', {}, 'Session ID'), sid)),
+    h('div', { class: 'grid2' }, h('label', { class: 'field' }, h('span', {}, 'Participant ID'), pid, errors.get(pid)), h('label', { class: 'field' }, h('span', {}, 'Session ID'), sid, errors.get(sid))),
     hint,
     fieldsBox,
     soundBox,
@@ -218,7 +222,6 @@ async function platformPage(mode = 'start', { protocolId = null, highlight = nul
       h('ul', {}, h('li', {}, 'Use a participant code, never a name.'), h('li', {}, 'Close other programs and silence notifications.'),
         h('li', {}, 'Check the headphones and the volume with the sound check.'), h('li', {}, 'After the session, download the data from Recordings.'))),
     h('label', { class: 'check' }, fs, ' Full screen (recommended)'),
-    msg,
     h('div', { class: 'actions setup-actions' }, go, second));
 
   const consoleSheet = h('section', { class: 'sheet sheet--first console', id: 'console', 'data-stack': 'flow' },
