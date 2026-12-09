@@ -55,7 +55,7 @@ export const OUTPUTS = [
     cite: formats({ key: 'tomar_2026_synapse_paper', type: 'misc', risType: 'UNPB', authors: 'one', title: PAPER_TITLE,
       publisher: 'arXiv', doi: PAPER_DOI, apaType: 'Preprint' }) },
   { kind: 'Dataset', where: 'Zenodo', doi: '10.5281/zenodo.23458777', title: DATASET_TITLE, action: 'Open the dataset',
-    note: 'BIDS dataset recorded with version 1 of this platform (10 adults, 20 sessions).',
+    note: 'Tasks, EEG, wrist physiology, facial temperature, room conditions and questionnaires of all 20 sessions (10 adults), in BIDS.',
     cite: formats({ key: 'tomar_2026_synapse_dataset', type: 'dataset', risType: 'DATA', authors: 'team', title: DATASET_TITLE,
       publisher: 'Zenodo', doi: '10.5281/zenodo.23458777', apaType: 'Data set' }) },
   { kind: 'Protocol', where: 'protocols.io', doi: '10.17504/protocols.io.m7vznm25rvx1/v1', title: PROTOCOL_TITLE, action: 'Read the protocol',

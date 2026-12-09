@@ -408,6 +408,8 @@ async function route() {
   if (view === 'run') return;                              // the runner owns the screen (and its theme)
   applyUiTheme();
   delete document.body.dataset.light;
+  document.title = ['', 'project', 'cite'].includes(view || '') ? 'SYNAPSE · Synergistic Neurophysiological Assessment of Perception in Sensory Environments'
+    : 'SYNAPSE experiment platform';
   window.scrollTo(0, 0);
   if (view === 'try') return tryTask(arg);
   if (view === 'preview') return preview();

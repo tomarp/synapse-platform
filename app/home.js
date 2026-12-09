@@ -1,6 +1,6 @@
-// Project page (#/): overview, research outputs with citations, the tasks, the SYNAPSE study, a session explorer, the
-// platform and the workflow, as stacked sections with a section tracker (same design as neurosync.ptomar.com).
-import { APP_VERSION, doiUrl, OUTPUTS, PROJECT_FULL } from './info.js';
+// Project page (#/): the SYNAPSE study (overview, research outputs with citations, publications, the question, a session
+// explorer, the data streams, the tasks, the platform, data reuse and the team), as stacked sections with a section tracker (same design as neurosync.ptomar.com).
+import { doiUrl, OUTPUTS, PROJECT_FULL } from './info.js';
 import { footer, nav } from './nav.js';
 import { arrow, copyButton, ext, external, revealOnScroll, scrollToId, sectionHead, sectionTracker, stackSections } from './site.js';
 import { socialLinks } from './social.js';
@@ -102,11 +102,12 @@ function emblem() {
 
 // ---- page ---------------------------------------------------------------------------------------------------
 /** Sections of the project page, in order; the section tracker follows this list. */
-export const PROJECT_SECTIONS = [['top', 'Overview'], ['outputs', 'Outputs'], ['tasks', 'Tasks'], ['study', 'Study'], ['session', 'Session'],
-  ['platform', 'Platform'], ['workflow', 'Workflow']];
+export const PROJECT_SECTIONS = [['top', 'Overview'], ['outputs', 'Outputs'], ['publications', 'Publications'], ['study', 'Question'],
+  ['session', 'Session'], ['data', 'Data streams'], ['tasks', 'Tasks'], ['platform', 'Platform'], ['method', 'Method'], ['team', 'Team']];
 
 const LIGHT = { warm: { name: 'Warm', spec: 'Warm white LED · 2014 K' }, cool: { name: 'Cool', spec: 'Cool white LED · 6250 K' } };
-const LOGGED = { q: ['Answers', 'Start and end time'], rest: ['Start and end time'], task: ['Responses', 'Response times', 'Accuracy', 'Soundscape'] };
+const STREAMS_ON = ['EEG', 'Wrist physiology', 'Facial thermography', 'Room conditions'];
+const LOGGED = { q: ['Questionnaire', ...STREAMS_ON], rest: STREAMS_ON, task: ['Responses and response times', 'Soundscape', ...STREAMS_ON] };
 const SEG_KIND = { q: 'survey', rest: 'rest', task: 'task' };
 
 /** Interactive session timeline with a lighting switch (the light only tints this page). */
@@ -122,7 +123,7 @@ function sessionExplorer() {
   function paint() {
     document.body.dataset.light = light;
     lightBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.classList.contains(`light-btn--${light}`))));
-    lightInfo.textContent = `${LIGHT[light].spec} · 10 sessions`;
+    lightInfo.textContent = `${LIGHT[light].spec} · one session per participant`;
     bar.querySelectorAll('.block').forEach((sg) => {
       const on = sg.dataset.id === current;
       sg.classList.toggle('is-on', on); sg.setAttribute('aria-selected', String(on)); sg.tabIndex = on ? 0 : -1;
@@ -134,7 +135,7 @@ function sessionExplorer() {
       h('h3', { class: 'h3' }, b.title),
       h('p', {}, b.text),
       h('p', { class: 'stim mono' }, `◐ ${LIGHT[light].name.toLowerCase()} lighting throughout`),
-      h('div', { class: 'chips' }, h('span', { class: 'chips__label mono' }, 'Logged by the platform'), ...LOGGED[b.kind].map((r) => h('span', { class: 'chip' }, r))));
+      h('div', { class: 'chips' }, h('span', { class: 'chips__label mono' }, 'Recorded'), ...LOGGED[b.kind].map((r) => h('span', { class: 'chip' }, r))));
   }
   SESSION.forEach((b, i) => {
     const seg = h('button', {
@@ -153,7 +154,7 @@ function sessionExplorer() {
       h('div', { class: 'light-switch', role: 'group', 'aria-label': 'Lighting condition' }, h('span', { class: 'mono' }, 'Lighting'), ...lightBtns),
       lightInfo),
     bar,
-    h('p', { class: 'blocks__note mono' }, 'Block length = time limit in the SYNAPSE protocol · hatched = questionnaire · click a block'),
+    h('p', { class: 'blocks__note mono' }, 'Block length = planned duration · hatched = questionnaire · click a block'),
     detail);
 }
 
@@ -175,19 +176,41 @@ function outputCard(o) {
 }
 
 /** The four citable outputs (software, article, dataset, protocol) as cards. */
-export const outputCards = () => h('div', { class: 'grid grid--2' }, ...OUTPUTS.map(outputCard));
+const OUTPUT_ORDER = ['Dataset', 'Protocol', 'Software', 'Paper'];
+export const outputCards = () => h('div', { class: 'grid grid--2' },
+  ...OUTPUT_ORDER.map((k) => OUTPUTS.find((o) => o.kind === k)).filter(Boolean).map(outputCard));
 
-const STUDY_FACTS = [['10', 'participants'], ['20', 'sessions'], ['8,172', 'task responses'], ['15.6 h', 'of EEG']];
-const DOMAINS = [
-  ['Multi-domain IEQ', 'Lighting colour (visual) and soundscapes (acoustic) varied together, with temperature, humidity and air quality monitored: combined effects instead of one domain at a time.'],
-  ['Building informatics', 'Occupant streams (tasks, EEG, wrist physiology, facial thermography, questionnaires) time-aligned with room sensors and published as a machine-readable BIDS dataset.'],
-  ['Occupant-centric operation', 'A basis for data-driven comfort and performance models, adaptive building control and human-in-the-loop digital twins.']];
-const WORKFLOW = [
-  ['Design', 'Start from a template, then choose tasks, order, trial numbers, practice and feedback, questionnaires (or your own questions), conditions and soundscapes. Preview any step and share the protocol as a file.', '#/designer', 'Open the designer'],
-  ['Run', 'Enter the participant and session, go full screen, and hand over. Responses by keyboard or mouse; an interrupted session can be resumed.', '#/platform', 'Start a session'],
-  ['Download', 'A quick summary per task, one ZIP per session, or all sessions combined in analysis-ready CSV tables (trials, answers, events).', '#/data', 'Recordings'],
-  ['Privacy', 'Everything runs in the browser. No data leave the computer until you download them. Use participant codes, not names.', '#/about', 'About the platform'],
-  ['Timing', 'Response times run from the first painted frame of the stimulus (performance.now()). Use a wired keyboard and a fixed screen for the best precision.', '#/about', 'Timing details']];
+const DOI = (kind) => doiUrl(OUTPUTS.find((o) => o.kind === kind).doi);
+const STUDY_REPO = 'https://github.com/tomarp/synapse-study';
+const PLATFORM_REPO = 'https://github.com/tomarp/synapse-platform';
+
+/** Recorded data streams (from the dataset description, v1.0.0). */
+const STREAMS = [
+  ['tasks', 'Experiment platform (v1)', 'Cognitive tasks', 'Eight tasks per session in two rounds: response, response time and correctness of 8,172 trials.'],
+  ['eeg', 'Muse S headband', 'EEG', 'Four channels (TP9, AF7, AF8, TP10) at 256 Hz; 15.6 h over 20 sessions.'],
+  ['wrist', 'ActiGraph LEAP', 'Wrist physiology', 'Photoplethysmography at 25 Hz, acceleration at 32 Hz and skin temperature every 12 s; 18 sessions.'],
+  ['face', 'FLIR AX8 thermal camera', 'Facial thermography', 'Relative head-region temperature about every 10 s, derived from the thermal video; 20 sessions.'],
+  ['room', 'ATMOCUBE room monitor', 'Room conditions', 'Air temperature, humidity, CO₂, particles, VOC, NOx, sound level and illuminance, every minute.'],
+  ['survey', 'Questionnaires T0–T3', 'Subjective responses', 'State before the session, then the indoor environment, task experience and affect after the baseline and each round.'],
+];
+const QUESTION = [
+  ['Light and sound together', 'Warm (2014 K) or cool (6250 K) LED lighting, with cafeteria babble or road traffic over headphones, in a simulated office.'],
+  ['Mind, body and judgement', 'Cognitive performance, EEG, wrist physiology, facial temperature and questionnaires, with the room monitored throughout.'],
+  ['One timeline, open data', 'All streams referenced to the same seven session blocks and published as a documented BIDS dataset.'],
+];
+const QUALITY = [
+  ['Standard format', 'BIDS 1.10 with every column defined in a JSON sidecar; a data dictionary lists all 1,226 columns of all tables.'],
+  ['Traceable curation', 'The dataset is built from the raw recordings with 29 documented curation decisions and a raw-file inventory with SHA-256 checksums.'],
+  ['Quality reported', 'EEG coverage, gaps and saturation, wrist coverage, clock checks and questionnaire linkage are given per session.'],
+  ['Limits stated', 'Ten participants; lighting is confounded with session order and with the colour theme of the task screens, and task variant with round.'],
+  ['Re-runnable session', 'The tasks, timings and questionnaires of the study ship with the open platform as a ready-to-run protocol.'],
+];
+const TEAM = [
+  ['Puneet Tomar', 'Data collection and curation, experiment platform', '0000-0002-5168-5471'],
+  ['Tanmay Dave', 'Participant recruitment and field laboratory', '0009-0004-1255-9140'],
+  ['Pawel Wargocki', 'Supervision (Technical University of Denmark)', '0000-0003-3865-3560'],
+  ['Anna Laura Pisello', 'Supervision (University of Perugia)', '0000-0002-4527-6444'],
+];
 
 export function renderHome(root) {
   stopPreviews();
@@ -201,71 +224,88 @@ export function renderHome(root) {
         h('div', { class: 'hero__in wrap' },
           emblem(),
           h('p', { class: 'kicker hero-kicker' }, ...acronym(PROJECT_FULL)),
-          h('h1', { class: 'h1 hero__title' }, 'Design, run and share cognitive experiments, ', h('span', { class: 'grad' }, 'privately and locally')),
-          h('p', { class: 'hero__sub' }, 'Assemble a session from established task paradigms and questionnaires, run it on any laptop, and export ',
-            'analysis-ready data. No installation, no server, and no participant data leaving your computer.'),
+          h('h1', { class: 'h1 hero__title' }, 'Cognitive, physiological and subjective responses to ', h('span', { class: 'grad' }, 'indoor light and sound')),
+          h('p', { class: 'hero__sub' }, 'Ten adults worked on cognitive tasks in a simulated office under warm and cool LED lighting, with cafeteria babble ',
+            'and road traffic over headphones. EEG, wrist physiology, facial thermography, room conditions and questionnaires were recorded on one session timeline.'),
           h('div', { class: 'cta-row' },
-            h('a', { class: 'btn btn--solid', href: '#/demo' }, 'Explore the demo', arrow()),
+            h('button', { type: 'button', class: 'btn btn--solid', onclick: () => scrollToId('study') }, 'Explore the study', arrow()),
             h('a', { class: 'btn btn--line', href: '#/platform' }, 'Open the platform', arrow())),
           h('nav', { class: 'quick', 'aria-label': 'Quick access' },
             h('span', { class: 'quick__label mono' }, 'Quick access'),
             h('ul', {},
-              quick(h('button', { type: 'button', onclick: () => scrollToId('tasks') }, 'Tasks')),
-              quick(h('a', { href: '#/designer' }, 'Designer')),
-              quick(ext(doiUrl(paper.doi), [h('span', {}, 'Article'), external()])),
-              quick(ext('https://github.com/tomarp/synapse-platform', [h('span', {}, 'Code'), external()])),
+              quick(ext(DOI('Dataset'), [h('span', {}, 'Dataset'), external()])),
+              quick(ext(DOI('Protocol'), [h('span', {}, 'Protocol'), external()])),
+              quick(h('button', { type: 'button', onclick: () => scrollToId('publications') }, 'Publications')),
+              quick(ext(STUDY_REPO, [h('span', {}, 'Code'), external()])),
               quick(h('button', { type: 'button', onclick: () => scrollToId('outputs') }, 'Cite')))))),
       h('section', { class: 'numbers' }, h('div', { class: 'wrap numbers__in' },
-        ...[[String(TASKS.length), 'task paradigms, each with a one-minute try-out'], [`≤ ${total} min`, 'full SYNAPSE session, ready to run'],
-          ['3', 'browser engines tested (Chromium, Firefox, WebKit)'], ['0', 'servers: data stay in the browser'], [`v${APP_VERSION}`, 'open source under the MIT licence']]
+        ...[['10', 'adults, two sessions each'], ['2', 'lighting conditions: 2014 K and 6250 K'], ['2', 'urban soundscapes: cafeteria babble, road traffic'],
+          ['6', 'data streams per session'], ['≈40 min', 'per session (34–55 min)']]
           .map(([v, l]) => h('div', { class: 'num reveal' }, h('span', { class: 'num__v' }, v), h('span', { class: 'num__l' }, l)))))),
 
     h('section', { class: 'section sheet', id: 'outputs' }, h('div', { class: 'wrap' },
-      sectionHead('Open research outputs', 'Software, article, data and protocol',
-        'Everything needed to use, cite or repeat the work is published with a persistent identifier. Each card carries its citation.'),
+      sectionHead('Open research outputs', 'Data, protocol, software and article',
+        'Everything needed to understand, reuse or repeat the study is published with a persistent identifier. Each card carries its citation.'),
       outputCards())),
 
+    h('section', { class: 'section section--band sheet', id: 'publications' }, h('div', { class: 'wrap' },
+      sectionHead('Publications', 'Articles from SYNAPSE', 'Articles are listed here once they are published or posted as preprints.'),
+      h('ul', { class: 'studies reveal' },
+        h('li', {}, h('span', { class: 'pub-status mono' }, 'Preprint'),
+          h('div', {}, ext(DOI('Paper'), paper.title, { class: 'studies__title' }), h('span', { class: 'muted' }, 'arXiv:2612.03842 · the experiment platform')))),
+      h('p', { class: 'fine reveal' }, 'Study code and materials: ', ext(STUDY_REPO, 'tomarp/synapse-study'), '.'))),
+
+    h('section', { class: 'section sheet', id: 'study' }, h('div', { class: 'wrap' },
+      sectionHead('The question', 'Occupants meet light and sound together. Most experiments change one at a time.',
+        'SYNAPSE varied lighting and urban soundscapes together in one controlled room and recorded how performance, brain, body and judgement responded, with the room monitored throughout.'),
+      h('ol', { class: 'flow' }, ...QUESTION.map(([t, d], i) => h('li', { class: 'flow__step reveal' }, h('span', { class: 'flow__n mono' }, `0${i + 1}`), h('h3', { class: 'h3' }, t), h('p', {}, d)))),
+      h('p', { class: 'fine reveal' }, 'Setting: field laboratory of the Department of Environmental and Resource Engineering, Technical University of Denmark, 24–26 June 2025. ',
+        'Each participant completed one warm and one cool session on the same day (cool first for six, warm first for four); the soundscape order was reversed between the two sessions.'))),
+
+    h('section', { class: 'section section--band sheet', id: 'session' }, h('div', { class: 'wrap' },
+      sectionHead('Inside a session', `One session, seven blocks, up to ${total} minutes`,
+        'Choose a lighting condition and click any block to see what the participant did and what was recorded.'),
+      sessionExplorer())),
+
+    h('section', { class: 'section sheet', id: 'data' }, h('div', { class: 'wrap' },
+      sectionHead('Data', 'Six streams, one timeline',
+        'Every stream can be cut into the same session blocks with the session timeline (device clocks agree within about a minute), so performance, brain, body and answers can be compared block by block.'),
+      h('div', { class: 'grid grid--3 streams' }, ...STREAMS.map(([id, device, name, text]) => h('article', { class: `card stream stream--${id} reveal` },
+        h('p', { class: 'kicker' }, device), h('h3', { class: 'h3' }, name), h('p', {}, text)))),
+      h('p', { class: 'fine reveal' }, 'Raw thermal video, the free-text operator log and health-screening answers are not public; they are available from the authors under a data-use agreement within the terms of the participants\' consent.'))),
+
     h('section', { class: 'section section--band sheet', id: 'tasks' }, h('div', { class: 'wrap' },
-      sectionHead('Task paradigms', 'Nine tasks, each tried in a minute',
-        'Each task can be tried on its own. You get your accuracy and response times at the end; nothing is saved.'),
+      sectionHead('Tasks', 'The nine task paradigms',
+        'The tasks of the SYNAPSE session (and the emotional-word Stroop of its first sessions). Try any of them in about a minute; you get your accuracy and response times, and nothing is saved.'),
       h('div', { class: 'task-grid' }, ...TASKS.map((t) => h('article', { class: 'task-card reveal' },
         preview(t.preview),
         h('div', { class: 'task-body' }, h('span', { class: 'tag mono' }, t.measures), h('h3', { class: 'h3' }, t.name), h('p', {}, t.text),
           h('a', { class: 'btn btn--line btn--sm', href: `#/try/${t.key}` }, 'Try it · 1 min', arrow()))))))),
 
-    h('section', { class: 'section sheet', id: 'study' }, h('div', { class: 'wrap' },
-      sectionHead('Case study', 'Built for the SYNAPSE study',
-        'Occupants experience light, sound, heat and air together, yet most studies change one at a time. In SYNAPSE (Technical University of Denmark, June 2025), ten adults each completed two sessions in a simulated office: one under warm and one under cool LED light, each with two urban soundscapes, while temperature, humidity and air quality were monitored. The first version of this platform presented every task and questionnaire.'),
-      h('div', { class: 'board board--4' }, ...STUDY_FACTS.map(([v, l]) => h('div', { class: 'stat-card reveal' }, h('span', { class: 'stat-card__big mono' }, v), h('span', { class: 'stat-card__sub' }, l)))),
-      h('ol', { class: 'flow' }, ...DOMAINS.map(([t, d], i) => h('li', { class: 'flow__step reveal' }, h('span', { class: 'flow__n mono' }, `0${i + 1}`), h('h3', { class: 'h3' }, t), h('p', {}, d)))),
-      h('p', { class: 'fine reveal' }, 'Alongside the tasks and questionnaires, the study recorded EEG (Muse S), wrist physiology (ActiGraph LEAP), facial thermography (FLIR thermal camera) and room conditions (ATMOCUBE). ',
-        'Data: ', ext(doiUrl(OUTPUTS.find((o) => o.kind === 'Dataset').doi), 'SYNAPSE dataset (Zenodo)'), ' · procedure: ',
-        ext(doiUrl(OUTPUTS.find((o) => o.kind === 'Protocol').doi), 'protocols.io'), '.'))),
-
-    h('section', { class: 'section section--band sheet', id: 'session' }, h('div', { class: 'wrap' },
-      sectionHead('Inside a session', `One session, seven blocks, up to ${total} minutes`,
-        'Choose a lighting condition and click any block to see what the participant did and what the platform logged. The median session in the study took 40 minutes.'),
-      sessionExplorer(),
-      h('div', { class: 'cta-row reveal' }, h('a', { class: 'btn btn--solid', href: '#/demo' }, 'Run the study session as a demo', arrow())))),
-
     h('section', { class: 'section sheet', id: 'platform' }, h('div', { class: 'wrap split' },
       h('div', { class: 'reveal' },
         h('p', { class: 'kicker' }, 'The software'),
-        h('h2', { class: 'h2' }, 'A whole session in one browser tab'),
-        h('p', { class: 's-lead' }, 'Questionnaires, rest baselines, tasks and soundscapes run as one protocol in a fixed or counterbalanced order. ',
-          'Every response and event is time-stamped and kept with the protocol and the random seed that produced the trial lists.'),
-        h('ul', { class: 'checks' }, ...['9 task paradigms, optional practice with feedback', 'Shareable protocol files', 'Reproducible, seeded trial lists', 'Open source · MIT']
-          .map((x) => h('li', {}, x))),
+        h('h2', { class: 'h2' }, 'Meet the SYNAPSE experiment platform'),
+        h('p', { class: 's-lead' }, 'The browser application that ran the study, rebuilt as open software: the tasks, questionnaires and soundscapes of SYNAPSE ',
+          'as a ready-to-run protocol, an experiment designer for your own sessions, and a time-stamped record of every response. No installation, no server.'),
         h('div', { class: 'cta-row' },
           h('a', { class: 'btn btn--solid', href: '#/platform' }, 'Open the platform', arrow()),
-          ext('https://github.com/tomarp/synapse-platform', [h('span', {}, 'Source code'), external()], { class: 'btn btn--line' }))),
+          ext(PLATFORM_REPO, [h('span', {}, 'Source code'), external()], { class: 'btn btn--line' }))),
       h('div', { class: 'reveal' }, productMock()))),
 
-    h('section', { class: 'section section--band sheet', id: 'workflow' }, h('div', { class: 'wrap' },
-      sectionHead('Workflow', 'Design, run, download'),
-      h('ol', { class: 'principles' }, ...WORKFLOW.map(([t, x, href, cta], i) => h('li', { class: 'reveal' },
-        h('span', { class: 'flow__n mono' }, String(i + 1).padStart(2, '0')), h('h3', { class: 'h3' }, t), h('p', {}, x),
-        h('a', { class: 'link', href }, cta, arrow())))))));
+    h('section', { class: 'section section--band sheet', id: 'method' }, h('div', { class: 'wrap' },
+      sectionHead('Method', 'How the data can be reused'),
+      h('ol', { class: 'principles' }, ...QUALITY.map(([t, x], i) => h('li', { class: 'reveal' },
+        h('span', { class: 'flow__n mono' }, String(i + 1).padStart(2, '0')), h('h3', { class: 'h3' }, t), h('p', {}, x)))))),
+
+    h('section', { class: 'section section--slim sheet', id: 'team' }, h('div', { class: 'wrap team' },
+      h('p', { class: 'kicker' }, 'Team'),
+      h('ul', { class: 'team__people' }, ...TEAM.map(([name, role, orcid]) => h('li', {},
+        h('span', { class: 'team__name' }, name), h('span', { class: 'team__role' }, role),
+        ext(`https://orcid.org/${orcid}`, 'ORCID', { class: 'team__link mono' })))),
+      h('p', { class: 'team__aff' }, 'Department of Environmental and Resource Engineering, Technical University of Denmark · Environmental Applied Physics Lab at CIRIAF, ',
+        'University of Perugia · within the ', ext('https://cordis.europa.eu/project/id/101073357', 'MuSIC'), ' Marie Skłodowska-Curie doctoral network · ',
+        'signed informed consent of all participants, including to sharing pseudonymised data; under the university\'s procedures no Ethics Review Board approval was required.'))));
   clear(root).append(nav(), page, sectionTracker(PROJECT_SECTIONS), footer());
   stackSections(page);
   revealOnScroll(root);

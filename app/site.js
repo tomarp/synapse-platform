@@ -68,9 +68,10 @@ export function stackSections(container) {
   let frame = 0;
   function layout() {
     for (const c of cards) {
-      const face = innerHeight - c.top;
       const cs = getComputedStyle(c.sheet);
       const content = c.inner.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      // the last card is only as tall as its content, so the footer follows it without an empty screen
+      const face = c === cards.at(-1) ? Math.min(innerHeight - c.top, Math.ceil(content)) : innerHeight - c.top;
       c.sheet.style.top = `${c.top}px`;
       c.sheet.style.height = `${face}px`;
       c.extra = Math.max(0, Math.ceil(content - face));
